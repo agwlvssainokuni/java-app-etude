@@ -18,12 +18,12 @@ package cherry.etude.app.batch.core.sample;
 
 import cherry.etude.app.batch.core.CommandContext;
 import cherry.etude.app.batch.core.ExitStatus;
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import org.springframework.stereotype.Component;
 
 /** 必ず例外を投げる。 */
 @Component("Fail")
-public class Fail implements SubCommand {
+public class Fail implements BatchCommand {
 
     @Override
     public ExitStatus execute(CommandContext context) {

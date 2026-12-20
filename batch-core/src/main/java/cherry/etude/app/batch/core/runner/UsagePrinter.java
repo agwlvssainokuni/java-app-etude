@@ -16,7 +16,7 @@
 
 package cherry.etude.app.batch.core.runner;
 
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import cherry.etude.app.batch.core.argument.Argument;
 import cherry.etude.app.batch.core.argument.ArgumentConstraint;
 import java.io.PrintStream;
@@ -32,14 +32,14 @@ final class UsagePrinter {
         this.out = out;
     }
 
-    void printAll(Map<String, SubCommand> commands) {
+    void printAll(Map<String, BatchCommand> commands) {
         out.println("使い方: java -jar <jar> [--spring.prop=value ...] <subcommand> [name=value ...]");
         out.println("サブコマンド:");
         commands.forEach((sub, command) -> out.printf("  %-20s %s%n", sub, command.description()));
-        out.printf("  %-20s %s%n", SubCommandRegistry.HELP, "使い方を出す（help <subcommand> で、サブコマンドの引数）");
+        out.printf("  %-20s %s%n", BatchCommandRegistry.HELP, "使い方を出す（help <subcommand> で、サブコマンドの引数）");
     }
 
-    void print(String name, SubCommand command) {
+    void print(String name, BatchCommand command) {
         out.println("使い方: java -jar <jar> [--spring.prop=value ...] " + name + " [name=value ...]");
         if (!command.description().isEmpty()) {
             out.println("  " + command.description());

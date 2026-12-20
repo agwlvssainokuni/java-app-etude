@@ -18,13 +18,13 @@ package cherry.etude.app.batch.core.sample;
 
 import cherry.etude.app.batch.core.CommandContext;
 import cherry.etude.app.batch.core.ExitStatus;
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import cherry.etude.app.batch.core.argument.ArgumentSpec;
 import org.springframework.stereotype.Component;
 
 /** 挨拶を出す。{@code times} が 0 なら警告。 */
 @Component("Hello")
-public class Hello implements SubCommand {
+public class Hello implements BatchCommand {
 
     private static final ArgumentSpec SPEC = ArgumentSpec.builder()
             .string("name", "名前")

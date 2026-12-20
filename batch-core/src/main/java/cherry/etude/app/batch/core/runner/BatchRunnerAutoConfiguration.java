@@ -33,12 +33,12 @@ public class BatchRunnerAutoConfiguration {
     }
 
     @Bean
-    SubCommandRegistry subCommandRegistry(ListableBeanFactory beanFactory) {
-        return new SubCommandRegistry(beanFactory);
+    BatchCommandRegistry batchCommandRegistry(ListableBeanFactory beanFactory) {
+        return new BatchCommandRegistry(beanFactory);
     }
 
     @Bean
-    BatchRunner batchRunner(SubCommandRegistry registry, BatchProperties properties) {
+    BatchRunner batchRunner(BatchCommandRegistry registry, BatchProperties properties) {
         return new BatchRunner(registry, properties.shutdown().gracePeriod());
     }
 }

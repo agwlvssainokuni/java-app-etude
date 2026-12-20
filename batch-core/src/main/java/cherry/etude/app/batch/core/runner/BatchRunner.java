@@ -17,7 +17,7 @@
 package cherry.etude.app.batch.core.runner;
 
 import cherry.etude.app.batch.core.ExitStatus;
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import cherry.etude.app.batch.core.argument.ArgumentException;
 import cherry.etude.app.batch.core.argument.Arguments;
 import cherry.filespace.ExecutionContext;
@@ -45,11 +45,11 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
 
     private static final Logger log = LoggerFactory.getLogger(BatchRunner.class);
 
-    private final SubCommandRegistry registry;
+    private final BatchCommandRegistry registry;
     private final Duration gracePeriod;
     private ExitStatus exitStatus = ExitStatus.ERROR;
 
-    BatchRunner(SubCommandRegistry registry, Duration gracePeriod) {
+    BatchRunner(BatchCommandRegistry registry, Duration gracePeriod) {
         this.registry = registry;
         this.gracePeriod = gracePeriod;
     }
@@ -70,14 +70,14 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
         }
         String name = nonOptionArgs.getFirst();
         List<String> rest = nonOptionArgs.subList(1, nonOptionArgs.size());
-        if (SubCommandRegistry.HELP.equals(name)) {
+        if (BatchCommandRegistry.HELP.equals(name)) {
             return help(rest);
         }
-        Optional<SubCommand> found = registry.find(name);
+        Optional<BatchCommand> found = registry.find(name);
         if (found.isEmpty()) {
             return usageError("不明なサブコマンドです: " + name);
         }
-        SubCommand command = found.get();
+        BatchCommand command = found.get();
         Arguments arguments;
         try {
             arguments = command.argumentSpec().parse(rest);
@@ -90,7 +90,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
         return runSubcommand(name, command, arguments);
     }
 
-    private ExitStatus runSubcommand(String name, SubCommand command, Arguments arguments) {
+    private ExitStatus runSubcommand(String name, BatchCommand command, Arguments arguments) {
         log.info("サブコマンドを開始します: {} {}", name, arguments.asMap());
         long started = System.nanoTime();
         Cancellation cancellation = new Cancellation(Thread.currentThread());
@@ -107,7 +107,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
         return status;
     }
 
-    private static ExitStatus invoke(String name, SubCommand command, Arguments arguments, Cancellation cancellation) {
+    private static ExitStatus invoke(String name, BatchCommand command, Arguments arguments, Cancellation cancellation) {
         ExitStatus status;
         try {
             status = bind(name, arguments).call(
@@ -150,11 +150,11 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
             return usageError("help に指定できるサブコマンドは 1 つです: " + String.join(" ", targets));
         }
         String target = targets.getFirst();
-        if (SubCommandRegistry.HELP.equals(target)) {
+        if (BatchCommandRegistry.HELP.equals(target)) {
             new UsagePrinter(System.out).printAll(registry.all());
             return ExitStatus.NORMAL;
         }
-        Optional<SubCommand> found = registry.find(target);
+        Optional<BatchCommand> found = registry.find(target);
         if (found.isEmpty()) {
             return usageError("不明なサブコマンドです: " + target);
         }

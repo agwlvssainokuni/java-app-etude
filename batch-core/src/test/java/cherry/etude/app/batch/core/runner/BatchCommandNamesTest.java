@@ -20,20 +20,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-class SubCommandNamesTest {
+class BatchCommandNamesTest {
 
     @Test
     void サブコマンド名を_Bean_名にする() {
-        assertThat(SubCommandNames.toBeanName("business-date")).hasValue("BusinessDate");
-        assertThat(SubCommandNames.toBeanName("hello")).hasValue("Hello");
-        assertThat(SubCommandNames.toBeanName("Hello")).isEmpty();
-        assertThat(SubCommandNames.toBeanName("a--b")).isEmpty();
+        assertThat(BatchCommandNames.toBeanName("business-date")).hasValue("BusinessDate");
+        assertThat(BatchCommandNames.toBeanName("hello")).hasValue("Hello");
+        assertThat(BatchCommandNames.toBeanName("Hello")).isEmpty();
+        assertThat(BatchCommandNames.toBeanName("a--b")).isEmpty();
     }
 
     @Test
     void Bean_名をサブコマンド名にする() {
-        assertThat(SubCommandNames.toSubcommand("BusinessDate")).hasValue("business-date");
-        assertThat(SubCommandNames.toSubcommand("businessDate")).isEmpty();
-        assertThat(SubCommandNames.toSubcommand("ABC")).hasValue("a-b-c");
+        assertThat(BatchCommandNames.toSubcommand("BusinessDate")).hasValue("business-date");
+        assertThat(BatchCommandNames.toSubcommand("businessDate")).isEmpty();
+        assertThat(BatchCommandNames.toSubcommand("ABC")).hasValue("a-b-c");
     }
 }

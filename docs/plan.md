@@ -125,7 +125,7 @@ URL の接頭辞の方式と比べると、機能IDを Controller の隣に書�
 ```java
 // batch
 @Component("ImportOrders")
-public class ImportOrders implements SubCommand {
+public class ImportOrders implements BatchCommand {
     private final FileSpaces fileSpaces;
     private final OrderImportService service;
 
@@ -172,7 +172,7 @@ public class OrderImportController {
 ### batch-core（java-cli-etude を真似る）
 
 - `java -jar app-batch.jar [--spring.x=y] <subcommand> [name=value ...]`
-- `SubCommand` の Bean 名は PascalCase。引数は `ArgumentSpec` で宣言する。
+- `BatchCommand` の Bean 名は PascalCase。引数は `ArgumentSpec` で宣言する。
 - 終了コードは正常 0、警告 4、異常 8。組み込みの `help` を持つ。
 - 中断（SIGTERM）の扱い、開始と終了のログ（秘密の値はマスク）も同じにする。
 - テストの道具（`CliTester` 相当）と ArchUnit のルールを testFixtures で配る。

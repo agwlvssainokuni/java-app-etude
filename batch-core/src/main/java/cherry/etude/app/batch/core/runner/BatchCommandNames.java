@@ -23,12 +23,12 @@ import java.util.regex.Pattern;
 /**
  * サブコマンド名（kebab-case）と Bean 名（PascalCase）の対応。
  */
-public final class SubCommandNames {
+public final class BatchCommandNames {
 
     private static final Pattern KEBAB_CASE = Pattern.compile("[a-z][a-z0-9]*(?:-[a-z0-9]+)*");
     private static final Pattern PASCAL_CASE = Pattern.compile("(?:[A-Z][a-z0-9]*)+");
 
-    private SubCommandNames() {
+    private BatchCommandNames() {
     }
 
     /**

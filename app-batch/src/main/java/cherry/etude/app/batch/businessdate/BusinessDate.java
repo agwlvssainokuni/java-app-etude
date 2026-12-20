@@ -26,7 +26,7 @@ import cherry.etude.app.batch.businessdate.BusinessDateRequest.Action;
 import cherry.etude.app.batch.businessdate.BusinessDateRequest.Unit;
 import cherry.etude.app.batch.core.CommandContext;
 import cherry.etude.app.batch.core.ExitStatus;
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import cherry.etude.app.batch.core.argument.ArgumentSpec;
 import cherry.etude.app.batch.core.argument.Arguments;
 import cherry.etude.app.common.bizcal.CalendarCatalog;
@@ -50,7 +50,7 @@ import org.springframework.stereotype.Component;
  * </ul>
  */
 @Component("BusinessDate")
-public class BusinessDate implements SubCommand {
+public class BusinessDate implements BatchCommand {
 
     private static final ArgumentSpec SPEC = ArgumentSpec.builder()
             .enumeration("action", Action.class, Action.SHOW, "show（参照）または update（更新）")

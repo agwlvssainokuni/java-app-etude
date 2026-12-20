@@ -19,14 +19,14 @@ package cherry.etude.app.batch.core;
 import cherry.etude.app.batch.core.argument.ArgumentSpec;
 
 /**
- * サブコマンド。サブコマンド名（kebab-case）を PascalCase にした名前で Bean にする（{@code count-lines} → {@code CountLines}）。
+ * バッチ（サブコマンド 1 つ分の処理）。サブコマンド名（kebab-case）を PascalCase にした名前で Bean にする（{@code count-lines} → {@code CountLines}）。
  *
  * <p>実行中は、基盤の機能ID（{@code ExecutionContext.FUNCTION_ID}）にサブコマンド名が束縛されている。
  * 実行識別名を受け取るサブコマンド（{@link cherry.etude.app.batch.core.argument.ArgumentSpecBuilder#runName(String)}）では、
  * 指定があれば {@code ExecutionContext.RUN_NAME} にも束縛されている。ファイル操作は、注入した {@code FileSpaces} から
  * {@code openManager()} で開き、try-with-resources で閉じる。
  */
-public interface SubCommand {
+public interface BatchCommand {
 
     /**
      * 使い方に出す説明を返す。

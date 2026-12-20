@@ -16,39 +16,39 @@
 
 package cherry.etude.app.batch.core.runner;
 
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import org.springframework.beans.factory.ListableBeanFactory;
 
 /** サブコマンドの Bean を、サブコマンド名で探す。 */
-final class SubCommandRegistry {
+final class BatchCommandRegistry {
 
     /** 組み込みの使い方のサブコマンド名（予約した名前）。 */
     static final String HELP = "help";
 
     private final ListableBeanFactory beanFactory;
 
-    SubCommandRegistry(ListableBeanFactory beanFactory) {
+    BatchCommandRegistry(ListableBeanFactory beanFactory) {
         this.beanFactory = beanFactory;
     }
 
-    Optional<SubCommand> find(String name) {
+    Optional<BatchCommand> find(String name) {
         if (HELP.equals(name)) {
             return Optional.empty();
         }
-        return SubCommandNames.toBeanName(name)
-                .filter(bean -> beanFactory.containsBean(bean) && beanFactory.isTypeMatch(bean, SubCommand.class))
-                .map(bean -> beanFactory.getBean(bean, SubCommand.class));
+        return BatchCommandNames.toBeanName(name)
+                .filter(bean -> beanFactory.containsBean(bean) && beanFactory.isTypeMatch(bean, BatchCommand.class))
+                .map(bean -> beanFactory.getBean(bean, BatchCommand.class));
     }
 
-    SortedMap<String, SubCommand> all() {
-        SortedMap<String, SubCommand> commands = new TreeMap<>();
-        for (String bean : beanFactory.getBeanNamesForType(SubCommand.class)) {
-            SubCommandNames.toSubcommand(bean)
+    SortedMap<String, BatchCommand> all() {
+        SortedMap<String, BatchCommand> commands = new TreeMap<>();
+        for (String bean : beanFactory.getBeanNamesForType(BatchCommand.class)) {
+            BatchCommandNames.toSubcommand(bean)
                     .filter(sub -> !HELP.equals(sub))
-                    .ifPresent(sub -> commands.put(sub, beanFactory.getBean(bean, SubCommand.class)));
+                    .ifPresent(sub -> commands.put(sub, beanFactory.getBean(bean, BatchCommand.class)));
         }
         return commands;
     }

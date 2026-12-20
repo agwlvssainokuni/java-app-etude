@@ -20,7 +20,7 @@ import cherry.bizcal.Bizcal;
 import cherry.bizcal.BizcalException;
 import cherry.etude.app.batch.core.CommandContext;
 import cherry.etude.app.batch.core.ExitStatus;
-import cherry.etude.app.batch.core.SubCommand;
+import cherry.etude.app.batch.core.BatchCommand;
 import cherry.etude.app.batch.core.argument.ArgumentSpec;
 import cherry.etude.app.batch.core.argument.Arguments;
 import cherry.etude.app.common.bizcal.CalendarCatalog;
@@ -40,7 +40,7 @@ import org.springframework.stereotype.Component;
  * 機能ID領域（{@code app.file-space.spaces.business-calendar}）のファイルにも書く。
  */
 @Component("BusinessCalendar")
-public class BusinessCalendar implements SubCommand {
+public class BusinessCalendar implements BatchCommand {
 
     private static final ArgumentSpec SPEC = ArgumentSpec.builder()
             .integer("year", "年度（省略時は業務日付を含む年度）").optional().min(1900).max(2999)
