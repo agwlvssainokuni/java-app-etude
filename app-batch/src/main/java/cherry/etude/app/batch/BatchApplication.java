@@ -32,7 +32,7 @@ public class BatchApplication {
     /**
      * バッチを起動し、終了コードで JVM を終える。
      *
-     * @param args コマンドラインの引数（{@code [--spring.prop=value ...] <subcommand> [name=value ...]}）
+     * @param args コマンドラインの引数（{@code [--spring.prop=value ...] <command> [name=value ...]}）
      */
     public static void main(String[] args) {
         System.exit(BatchLauncher.run(BatchApplication.class, args));

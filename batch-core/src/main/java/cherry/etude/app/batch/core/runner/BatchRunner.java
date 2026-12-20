@@ -66,7 +66,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
 
     private ExitStatus execute(List<String> nonOptionArgs) {
         if (nonOptionArgs.isEmpty()) {
-            return usageError("サブコマンドを指定してください。");
+            return usageError("コマンドを指定してください。");
         }
         String name = nonOptionArgs.getFirst();
         List<String> rest = nonOptionArgs.subList(1, nonOptionArgs.size());
@@ -75,7 +75,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
         }
         Optional<BatchCommand> found = registry.find(name);
         if (found.isEmpty()) {
-            return usageError("不明なサブコマンドです: " + name);
+            return usageError("不明なコマンドです: " + name);
         }
         BatchCommand command = found.get();
         Arguments arguments;
@@ -147,7 +147,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
             return ExitStatus.NORMAL;
         }
         if (targets.size() > 1) {
-            return usageError("help に指定できるサブコマンドは 1 つです: " + String.join(" ", targets));
+            return usageError("help に指定できるコマンドは 1 つです: " + String.join(" ", targets));
         }
         String target = targets.getFirst();
         if (BatchCommandRegistry.HELP.equals(target)) {
@@ -156,7 +156,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
         }
         Optional<BatchCommand> found = registry.find(target);
         if (found.isEmpty()) {
-            return usageError("不明なサブコマンドです: " + target);
+            return usageError("不明なコマンドです: " + target);
         }
         new UsagePrinter(System.out).print(target, found.get());
         return ExitStatus.NORMAL;

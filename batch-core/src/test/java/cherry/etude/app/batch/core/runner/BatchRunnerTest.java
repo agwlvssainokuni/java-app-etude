@@ -56,7 +56,7 @@ class BatchRunnerTest {
         BatchResult result = tester.run();
 
         assertThat(result.exitCode()).isEqualTo(8);
-        assertThat(result.err()).contains("サブコマンドを指定してください。").contains("hello").contains("show-context");
+        assertThat(result.err()).contains("コマンドを指定してください。").contains("hello").contains("show-context");
     }
 
     @Test
@@ -64,7 +64,7 @@ class BatchRunnerTest {
         BatchResult result = tester.run("no-such");
 
         assertThat(result.exitCode()).isEqualTo(8);
-        assertThat(result.err()).contains("不明なサブコマンドです: no-such");
+        assertThat(result.err()).contains("不明なコマンドです: no-such");
     }
 
     @Test

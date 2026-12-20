@@ -67,10 +67,10 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ## バッチ
 
 ```sh
-java -jar app-batch/build/libs/app-batch.jar [--spring.prop=value ...] <subcommand> [name=value ...]
+java -jar app-batch/build/libs/app-batch.jar [--spring.prop=value ...] <command> [name=value ...]
 ```
 
-リポジトリのルートで実行します（設定の相対パスのため）。終了コードは 正常 `0`・警告 `4`・異常 `8` です。`help` で一覧を、`help <subcommand>` で引数を出します。
+リポジトリのルートで実行します（設定の相対パスのため）。終了コードは 正常 `0`・警告 `4`・異常 `8` です。`help` で一覧を、`help <command>` で引数を出します。
 
 ### business-date：業務日付の参照・更新
 

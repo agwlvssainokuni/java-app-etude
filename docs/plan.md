@@ -171,7 +171,7 @@ public class OrderImportController {
 
 ### batch-core（java-cli-etude を真似る）
 
-- `java -jar app-batch.jar [--spring.x=y] <subcommand> [name=value ...]`
+- `java -jar app-batch.jar [--spring.x=y] <command> [name=value ...]`
 - `BatchCommand` の Bean 名は PascalCase。引数は `ArgumentSpec` で宣言する。
 - 終了コードは正常 0、警告 4、異常 8。組み込みの `help` を持つ。
 - 中断（SIGTERM）の扱い、開始と終了のログ（秘密の値はマスク）も同じにする。
