@@ -69,10 +69,10 @@ final class ShutdownGuard {
             halt.accept(finished.get().code());
             return;
         }
-        log.warn("中断を受け取りました。サブコマンドが終わるのを待ちます（上限 {}）: {}", gracePeriod, name);
+        log.warn("中断を受け取りました。コマンドが終わるのを待ちます（上限 {}）: {}", gracePeriod, name);
         try {
             if (!cancellation.awaitFinish(gracePeriod)) {
-                log.error("サブコマンドが {} 以内に終わらなかったので、打ち切ります: {}", gracePeriod, name);
+                log.error("コマンドが {} 以内に終わらなかったので、打ち切ります: {}", gracePeriod, name);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

@@ -34,8 +34,8 @@ class BatchRunnerTest {
 
         assertThat(result.exitCode()).isZero();
         assertThat(result.out().replace("\r\n", "\n")).contains("Hello, batch!\nHello, batch!\n"); // Windows の改行は \r\n
-        assertThat(result.out()).contains("サブコマンドを開始します: hello {name=batch, times=2}");
-        assertThat(result.out()).containsPattern("サブコマンドを終了します: hello NORMAL\\(0\\) \\d+\\.\\d{3}s");
+        assertThat(result.out()).contains("コマンドを開始します: hello {name=batch, times=2}");
+        assertThat(result.out()).containsPattern("コマンドを終了します: hello NORMAL\\(0\\) \\d+\\.\\d{3}s");
     }
 
     @Test
@@ -48,11 +48,11 @@ class BatchRunnerTest {
         BatchResult result = tester.run("fail");
 
         assertThat(result.exitCode()).isEqualTo(8);
-        assertThat(result.out()).contains("サブコマンドが失敗しました: fail").contains("失敗の試験");
+        assertThat(result.out()).contains("コマンドが失敗しました: fail").contains("失敗の試験");
     }
 
     @Test
-    void サブコマンドがなければ使い方を出して_8() {
+    void コマンドがなければ使い方を出して_8() {
         BatchResult result = tester.run();
 
         assertThat(result.exitCode()).isEqualTo(8);
@@ -60,7 +60,7 @@ class BatchRunnerTest {
     }
 
     @Test
-    void 不明なサブコマンドは_8() {
+    void 不明なコマンドは_8() {
         BatchResult result = tester.run("no-such");
 
         assertThat(result.exitCode()).isEqualTo(8);
@@ -68,7 +68,7 @@ class BatchRunnerTest {
     }
 
     @Test
-    void 引数の誤りはサブコマンドの使い方を出して_8() {
+    void 引数の誤りはコマンドの使い方を出して_8() {
         BatchResult result = tester.run("hello", "name=batch", "times=9");
 
         assertThat(result.exitCode()).isEqualTo(8);
@@ -87,7 +87,7 @@ class BatchRunnerTest {
     }
 
     @Test
-    void help_にサブコマンドを付けると引数を出す() {
+    void help_にコマンドを付けると引数を出す() {
         BatchResult result = tester.run("help", "hello");
 
         assertThat(result.exitCode()).isZero();
@@ -103,7 +103,7 @@ class BatchRunnerTest {
     }
 
     @Test
-    void 機能IDにサブコマンド名を束縛する() {
+    void 機能IDにコマンド名を束縛する() {
         BatchResult result = tester.run("show-context");
 
         assertThat(result.out()).contains("function-id=show-context").contains("run-name=(none)");

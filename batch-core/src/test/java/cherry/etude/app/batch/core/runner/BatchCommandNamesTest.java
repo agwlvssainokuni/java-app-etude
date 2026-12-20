@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class BatchCommandNamesTest {
 
     @Test
-    void サブコマンド名を_Bean_名にする() {
+    void コマンド名を_Bean_名にする() {
         assertThat(BatchCommandNames.toBeanName("business-date")).hasValue("BusinessDate");
         assertThat(BatchCommandNames.toBeanName("hello")).hasValue("Hello");
         assertThat(BatchCommandNames.toBeanName("Hello")).isEmpty();
@@ -31,9 +31,9 @@ class BatchCommandNamesTest {
     }
 
     @Test
-    void Bean_名をサブコマンド名にする() {
-        assertThat(BatchCommandNames.toSubcommand("BusinessDate")).hasValue("business-date");
-        assertThat(BatchCommandNames.toSubcommand("businessDate")).isEmpty();
-        assertThat(BatchCommandNames.toSubcommand("ABC")).hasValue("a-b-c");
+    void Bean_名をコマンド名にする() {
+        assertThat(BatchCommandNames.toCommand("BusinessDate")).hasValue("business-date");
+        assertThat(BatchCommandNames.toCommand("businessDate")).isEmpty();
+        assertThat(BatchCommandNames.toCommand("ABC")).hasValue("a-b-c");
     }
 }

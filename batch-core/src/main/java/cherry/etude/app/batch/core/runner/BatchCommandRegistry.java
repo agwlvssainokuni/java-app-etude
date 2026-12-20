@@ -22,10 +22,10 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import org.springframework.beans.factory.ListableBeanFactory;
 
-/** サブコマンドの Bean を、サブコマンド名で探す。 */
+/** コマンドの Bean を、コマンド名で探す。 */
 final class BatchCommandRegistry {
 
-    /** 組み込みの使い方のサブコマンド名（予約した名前）。 */
+    /** 組み込みの使い方のコマンド名（予約した名前）。 */
     static final String HELP = "help";
 
     private final ListableBeanFactory beanFactory;
@@ -46,9 +46,9 @@ final class BatchCommandRegistry {
     SortedMap<String, BatchCommand> all() {
         SortedMap<String, BatchCommand> commands = new TreeMap<>();
         for (String bean : beanFactory.getBeanNamesForType(BatchCommand.class)) {
-            BatchCommandNames.toSubcommand(bean)
-                    .filter(sub -> !HELP.equals(sub))
-                    .ifPresent(sub -> commands.put(sub, beanFactory.getBean(bean, BatchCommand.class)));
+            BatchCommandNames.toCommand(bean)
+                    .filter(name -> !HELP.equals(name))
+                    .ifPresent(name -> commands.put(name, beanFactory.getBean(bean, BatchCommand.class)));
         }
         return commands;
     }

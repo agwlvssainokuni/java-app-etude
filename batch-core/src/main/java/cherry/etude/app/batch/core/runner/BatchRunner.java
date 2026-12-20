@@ -87,18 +87,18 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
             new UsagePrinter(err).print(name, command);
             return ExitStatus.ERROR;
         }
-        return runSubcommand(name, command, arguments);
+        return runCommand(name, command, arguments);
     }
 
-    private ExitStatus runSubcommand(String name, BatchCommand command, Arguments arguments) {
-        log.info("サブコマンドを開始します: {} {}", name, arguments.asMap());
+    private ExitStatus runCommand(String name, BatchCommand command, Arguments arguments) {
+        log.info("コマンドを開始します: {} {}", name, arguments.asMap());
         long started = System.nanoTime();
         Cancellation cancellation = new Cancellation(Thread.currentThread());
         ShutdownGuard guard = ShutdownGuard.install(name, cancellation, gracePeriod);
         ExitStatus status = ExitStatus.ERROR;
         try {
             status = invoke(name, command, arguments, cancellation);
-            log.info("サブコマンドを終了します: {} {}({}) {}", name, status, status.code(), elapsed(started));
+            log.info("コマンドを終了します: {} {}({}) {}", name, status, status.code(), elapsed(started));
         } finally {
             // Error で抜けたときも、終わったことを知らせてフックを外す（外さないと、JVM の終了時にフックが待ってしまう）
             cancellation.finish(status);
@@ -114,14 +114,14 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
                     () -> command.execute(new DefaultCommandContext(name, arguments, cancellation)));
         } catch (Exception e) {
             if (cancellation.isRequested()) {
-                log.warn("サブコマンドが中断で例外を投げました: {}", name, e);
+                log.warn("コマンドが中断で例外を投げました: {}", name, e);
             } else {
-                log.error("サブコマンドが失敗しました: {}", name, e);
+                log.error("コマンドが失敗しました: {}", name, e);
             }
             status = ExitStatus.ERROR;
         }
         if (cancellation.isRequested()) {
-            log.warn("サブコマンドが中断されました: {}", name);
+            log.warn("コマンドが中断されました: {}", name);
             status = ExitStatus.ERROR;
         }
         return status;

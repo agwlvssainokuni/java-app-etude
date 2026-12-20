@@ -35,7 +35,7 @@ final class UsagePrinter {
     void printAll(Map<String, BatchCommand> commands) {
         out.println("使い方: java -jar <jar> [--spring.prop=value ...] <command> [name=value ...]");
         out.println("コマンド:");
-        commands.forEach((sub, command) -> out.printf("  %-20s %s%n", sub, command.description()));
+        commands.forEach((name, command) -> out.printf("  %-20s %s%n", name, command.description()));
         out.printf("  %-20s %s%n", BatchCommandRegistry.HELP, "使い方を出す（help <command> で、コマンドの引数）");
     }
 

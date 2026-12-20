@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * サブコマンド名（kebab-case）と Bean 名（PascalCase）の対応。
+ * コマンド名（kebab-case）と Bean 名（PascalCase）の対応。
  */
 public final class BatchCommandNames {
 
@@ -32,29 +32,29 @@ public final class BatchCommandNames {
     }
 
     /**
-     * サブコマンド名を Bean 名にする（{@code count-lines} → {@code CountLines}）。
+     * コマンド名を Bean 名にする（{@code count-lines} → {@code CountLines}）。
      *
-     * @param subcommand サブコマンド名
-     * @return Bean 名。サブコマンド名の形（kebab-case）でなければ空
+     * @param command コマンド名
+     * @return Bean 名。コマンド名の形（kebab-case）でなければ空
      */
-    public static Optional<String> toBeanName(String subcommand) {
-        if (!KEBAB_CASE.matcher(subcommand).matches()) {
+    public static Optional<String> toBeanName(String command) {
+        if (!KEBAB_CASE.matcher(command).matches()) {
             return Optional.empty();
         }
-        StringBuilder sb = new StringBuilder(subcommand.length());
-        for (String word : subcommand.split("-", -1)) {
+        StringBuilder sb = new StringBuilder(command.length());
+        for (String word : command.split("-", -1)) {
             sb.append(Character.toUpperCase(word.charAt(0))).append(word, 1, word.length());
         }
         return Optional.of(sb.toString());
     }
 
     /**
-     * Bean 名をサブコマンド名にする（{@code CountLines} → {@code count-lines}）。
+     * Bean 名をコマンド名にする（{@code CountLines} → {@code count-lines}）。
      *
      * @param beanName Bean 名
-     * @return サブコマンド名。往復で同じ Bean 名に戻らなければ空
+     * @return コマンド名。往復で同じ Bean 名に戻らなければ空
      */
-    public static Optional<String> toSubcommand(String beanName) {
+    public static Optional<String> toCommand(String beanName) {
         if (!PASCAL_CASE.matcher(beanName).matches()) {
             return Optional.empty();
         }
@@ -66,7 +66,7 @@ public final class BatchCommandNames {
             }
             sb.append(c);
         }
-        String subcommand = sb.toString().toLowerCase(Locale.ROOT);
-        return toBeanName(subcommand).filter(beanName::equals).map(ignored -> subcommand);
+        String command = sb.toString().toLowerCase(Locale.ROOT);
+        return toBeanName(command).filter(beanName::equals).map(ignored -> command);
     }
 }
