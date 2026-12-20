@@ -293,3 +293,6 @@ batch は web と API に依存しないので、早い段階で通しの動作�
 - マイグレーションは各アプリの起動時に実行する。
 - `BusinessDateStore` の更新者（`updated_by`）の既定値はアプリ名（`spring.application.name`）。バッチは自分の名前を渡して保存する。
 - `Bizcal` が答えない事柄（managed 方式か、休日の名前）は、同じ定義の供給元を読む `CalendarCatalog` が答える。
+- 画面・API の業務日付の更新は、app-common の `BusinessDateService` で共有する（業務チェックを含む）。バッチは指定の形が違うので、自分の業務チェックを持つ。
+- OpenSAML は Maven Central になく、Shibboleth のリポジトリから取る（`settings.gradle.kts` で OpenSAML とその依存だけに限る）。
+- 画面の AuthnRequest は、Keycloak のメタデータに従って POST binding で送る（SP が署名する）。

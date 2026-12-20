@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('トップ')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <h1>業務日付</h1>
+    <dl class="summary">
+        <dt>カレンダー</dt><dd th:text="${calendarId}">etude</dd>
+        <dt>業務日付</dt>
+        <dd>
+            <span th:text="${#temporals.format(businessDate, 'yyyy-MM-dd（E）', T(java.util.Locale).JAPANESE)}">2026-12-21（月）</span>
+            <span class="badge" th:classappend="${workday} ? 'workday' : 'holiday'" th:text="${workday} ? '営業日' : '休業日'">営業日</span>
+        </dd>
+        <dt>業務年月</dt><dd th:text="${yearMonth}">2026-12</dd>
+        <dt>業務年</dt><dd th:text="${year} + ' 年度'">2026 年度</dd>
+    </dl>
+</main>
+</body>
+</html>

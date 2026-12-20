@@ -17,13 +17,12 @@
 package cherry.etude.app.api.businessdate;
 
 import cherry.bizcal.Bizcal;
-import cherry.bizcal.definition.CalendarDefinition;
 import cherry.etude.app.common.bizcal.CalendarCatalog;
-import cherry.etude.app.common.businessdate.JdbcBusinessDateStore;
+import cherry.etude.app.common.businessdate.BusinessDateRecord;
+import cherry.etude.app.common.businessdate.BusinessDateService;
 import cherry.etude.app.common.validation.BusinessValidationException;
 import cherry.etude.app.common.web.FunctionId;
 import java.time.LocalDate;
-import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -44,19 +43,19 @@ public class BusinessDateController {
 
     private final Bizcal bizcal;
     private final CalendarCatalog catalog;
-    private final JdbcBusinessDateStore store;
+    private final BusinessDateService service;
 
     /**
      * Controller を作る。
      *
      * @param bizcal  業務カレンダー
      * @param catalog カレンダー定義
-     * @param store   業務日付の保存先
+     * @param service 業務日付の更新
      */
-    public BusinessDateController(Bizcal bizcal, CalendarCatalog catalog, JdbcBusinessDateStore store) {
+    public BusinessDateController(Bizcal bizcal, CalendarCatalog catalog, BusinessDateService service) {
         this.bizcal = bizcal;
         this.catalog = catalog;
-        this.store = store;
+        this.service = service;
     }
 
     /**
@@ -82,13 +81,8 @@ public class BusinessDateController {
     @PutMapping
     @PreAuthorize("hasRole('ADMIN')")
     public BusinessDateResponse update(@RequestBody UpdateBusinessDateRequest request, Authentication authentication) {
-        String id = request.calendar() == null ? catalog.defaultCalendar() : request.calendar();
-        CalendarDefinition calendar = catalog.calendar(id);
-        BusinessValidationException.throwIfErrors(UpdateRules.SPEC.newSession()
-                .validate(new UpdateRules(request.date(), calendar.coverage(), catalog.isManaged(id))));
-        LocalDate date = Objects.requireNonNull(request.date()); // 業務チェックで必須を確かめた
-        store.save(id, date, "api/" + authentication.getName());
-        return response(id);
+        BusinessDateRecord saved = service.update(request.calendar(), request.date(), "api/" + authentication.getName());
+        return response(saved.calendarId());
     }
 
     private BusinessDateResponse response(String id) {

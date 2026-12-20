@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('営業日カレンダー')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>営業日カレンダー <span th:text="${calendarId} + ' ' + ${year} + ' 年度'">etude 2026 年度</span></h1>
+    <nav class="pager">
+        <a th:href="@{/business-calendar(year=${year - 1})}">← 前の年度</a>
+        <a th:href="@{/business-calendar}">今年度</a>
+        <a th:href="@{/business-calendar(year=${year + 1})}">次の年度 →</a>
+    </nav>
+    <p class="error" th:if="${error}" th:text="${error}">エラー</p>
+    <th:block th:if="${months}">
+        <p th:text="${first} + ' 〜 ' + ${last} + '　営業日 ' + ${workdays} + ' 日'">2026-04-01 〜 2027-03-31</p>
+        <div class="months">
+            <section class="month" th:each="month : ${months}">
+                <h2><span th:text="${month.title}">2026-04</span> <small th:text="'営業日 ' + ${month.workdays} + ' 日'">営業日 21 日</small></h2>
+                <table class="calendar">
+                    <thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead>
+                    <tbody>
+                    <tr th:each="week : ${month.weeks}">
+                        <td th:each="day : ${week}"
+                            th:classappend="${(day.date == null or !day.inYear) ? 'empty' : (day.workday ? 'workday' : 'holiday')} + ${day.today ? ' today' : ''}"
+                            th:title="${day.holiday}">
+                            <span th:if="${day.date != null and day.inYear}" th:text="${day.date.dayOfMonth}">1</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <ul class="holidays" th:unless="${#lists.isEmpty(month.holidays)}">
+                    <li th:each="h : ${month.holidays}" th:text="${h}">4/29（水）昭和の日</li>
+                </ul>
+            </section>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

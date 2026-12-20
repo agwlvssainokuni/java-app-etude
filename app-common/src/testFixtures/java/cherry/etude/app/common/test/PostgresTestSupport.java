@@ -56,7 +56,9 @@ public abstract class PostgresTestSupport {
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("app.bizcal.definition-dir", () -> "../config/bizcal");
         registry.add("app.bizcal.default-calendar", () -> "etude");
-        registry.add("app.file-space.base-directory", PostgresTestSupport::tempDirectory);
+        // 値の関数は、設定を読むたびに呼ばれる。同じディレクトリを返すよう、1 度だけ作る
+        String baseDirectory = tempDirectory();
+        registry.add("app.file-space.base-directory", () -> baseDirectory);
     }
 
     private static String tempDirectory() {

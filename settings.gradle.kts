@@ -22,6 +22,17 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
+        // OpenSAML（画面の SAML 連携で Spring Security が使う）は Maven Central になく、Shibboleth のリポジトリにある。
+        // このリポジトリからは OpenSAML とその依存（Shibboleth）だけを取る
+        exclusiveContent {
+            forRepository {
+                maven("https://build.shibboleth.net/maven/releases/") { name = "shibboleth" }
+            }
+            filter {
+                includeGroup("org.opensaml")
+                includeGroupAndSubgroups("net.shibboleth")
+            }
+        }
     }
 }
 

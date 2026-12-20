@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('ファイル')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <h1>ファイル</h1>
+    <form th:action="@{/files}" method="post" enctype="multipart/form-data" class="form">
+        <input type="file" name="file" accept=".txt,.csv">
+        <button type="submit">アップロード</button>
+    </form>
+    <p th:if="${#lists.isEmpty(files)}">ファイルはありません。</p>
+    <table class="list" th:unless="${#lists.isEmpty(files)}">
+        <thead><tr><th>名前</th><th>大きさ（バイト）</th></tr></thead>
+        <tbody>
+        <tr th:each="f : ${files}">
+            <td><a th:href="@{/files/download(name=${f.path.fileName})}" th:text="${f.path.fileName}">a.csv</a></td>
+            <td class="number" th:text="${f.size}">123</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

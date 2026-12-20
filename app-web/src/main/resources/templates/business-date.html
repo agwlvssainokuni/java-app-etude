@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('業務日付の変更')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>業務日付の変更</h1>
+    <ul class="errors" th:if="${errors}">
+        <li th:each="e : ${errors}" th:text="${e}">エラー</li>
+    </ul>
+    <p>カレンダー <strong th:text="${calendarId}">etude</strong> の現在の業務日付は
+        <strong th:text="${businessDate}">2026-12-21</strong> です。</p>
+    <form th:action="@{/business-date}" method="post" class="form">
+        <label>新しい業務日付 <input type="date" name="date" th:value="${date}"></label>
+        <button type="submit">変更する</button>
+    </form>
+</main>
+</body>
+</html>

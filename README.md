@@ -105,6 +105,26 @@ java -jar app-batch/build/libs/app-batch.jar business-calendar output=fy.txt    
 | `calendar` | カレンダーの ID（省略時は標準カレンダー） |
 | `output` | 書き出すファイル（機能ID領域 `app.file-space.spaces.business-calendar` からの相対パス） |
 
+## 画面
+
+```sh
+java -jar app-web/build/libs/app-web.war     # http://localhost:18080（リポジトリのルートで起動する）
+```
+
+ログインは Keycloak（realm `etude`）と SAML で連携します。開くと Keycloak のログイン画面へ送られ、`user1` / `password`（ロール `USER`）か `admin1` / `password`（`USER`・`ADMIN`）でログインします。起動時に Keycloak の IdP のメタデータを読むので、先に開発用のコンテナを起動しておきます。
+
+| 画面 | ロール | 内容 |
+|---|---|---|
+| `/` | ログインした利用者 | 業務日付と、その営業日・業務年月・業務年 |
+| `/business-calendar?year=` | ログインした利用者 | 業務年 1 年分の営業日カレンダー（既定は今年度） |
+| `/business-date` | `ADMIN` | 業務日付の変更。業務チェックのエラーは画面に出す |
+| `/files` | ログインした利用者 | ファイルのアップロード（.txt・.csv）とダウンロード。機能ID領域 `web-files` の `uploads/` に置く |
+
+- ログアウト（画面右上）は、Keycloak とのシングルログアウトをしてから `/logged-out` を出します。
+- ロールは assertion の属性 `Role`（Keycloak の realm のロール）から読みます。
+- SP のメタデータは `/saml2/metadata/keycloak`、SP の entityID は `http://localhost:18080/saml2/service-provider-metadata/keycloak` です。
+- SP の署名鍵は開発用（`config/saml/sp-signing.{key,crt}`）です。本番では別の鍵を設定で指定します。
+
 ## API
 
 ```sh

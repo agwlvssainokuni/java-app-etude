@@ -22,6 +22,11 @@ plugins {
 dependencies {
     implementation(project(":app-common"))
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.thymeleaf)
+    implementation(libs.spring.boot.starter.security.saml2)
 
     testImplementation(testFixtures(project(":app-common")))
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.starter.security.saml2.test)
+    testImplementation(testFixtures(libs.file.space.manager))
 }

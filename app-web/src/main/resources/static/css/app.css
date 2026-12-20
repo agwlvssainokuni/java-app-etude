@@ -1,0 +1,43 @@
+/* java-app-etude の画面の最小限の見た目 */
+:root {
+    --fg: #1f2328;
+    --muted: #59636e;
+    --line: #d1d9e0;
+    --accent: #0b5cad;
+    --holiday-bg: #fdecec;
+    --holiday-fg: #b42318;
+    --today: #f5b301;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: var(--fg);
+}
+body { margin: 0; background: #fff; }
+.header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.header .brand { font-weight: 700; color: var(--fg); text-decoration: none; }
+.header nav { display: flex; gap: 12px; flex: 1; }
+.header a { color: var(--accent); }
+.header .user { display: flex; gap: 8px; align-items: center; }
+.header .roles { color: var(--muted); font-size: 0.85em; }
+.header form { margin: 0; }
+main { padding: 16px; max-width: 1100px; }
+.summary { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; }
+.badge { font-size: 0.8em; padding: 1px 6px; border-radius: 4px; }
+.badge.workday { background: #e6f4ea; }
+.badge.holiday { background: var(--holiday-bg); color: var(--holiday-fg); }
+.message { background: #e6f4ea; padding: 8px 12px; border-radius: 4px; }
+.error, .errors { background: var(--holiday-bg); color: var(--holiday-fg); padding: 8px 12px; border-radius: 4px; }
+.errors { padding-left: 28px; }
+.pager { display: flex; gap: 16px; margin-bottom: 8px; }
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.month h2 { font-size: 1em; margin: 0 0 4px; }
+.month h2 small { color: var(--muted); font-weight: normal; }
+table.calendar { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.calendar th, table.calendar td { text-align: center; padding: 3px 0; border: 1px solid var(--line); width: 14.28%; }
+table.calendar td.holiday { background: var(--holiday-bg); color: var(--holiday-fg); }
+table.calendar td.today { outline: 2px solid var(--today); outline-offset: -2px; font-weight: 700; }
+.holidays { margin: 4px 0 0; padding-left: 18px; font-size: 0.85em; color: var(--muted); }
+.form { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+table.list { border-collapse: collapse; }
+table.list th, table.list td { border-bottom: 1px solid var(--line); padding: 4px 12px; text-align: left; }
+table.list td.number { text-align: right; }

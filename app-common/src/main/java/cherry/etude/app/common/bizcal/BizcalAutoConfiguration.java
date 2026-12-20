@@ -21,6 +21,8 @@ import cherry.bizcal.spi.BusinessDateStore;
 import cherry.bizcal.spi.CalendarSource;
 import cherry.bizcal.yaml.YamlCalendarSource;
 import cherry.etude.app.common.businessdate.BusinessDateAutoConfiguration;
+import cherry.etude.app.common.businessdate.BusinessDateService;
+import cherry.etude.app.common.businessdate.JdbcBusinessDateStore;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -28,6 +30,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -120,6 +123,20 @@ public class BizcalAutoConfiguration {
     @ConditionalOnMissingBean
     public CalendarCatalog calendarCatalog(CalendarSource source, BizcalProperties properties) {
         return new CalendarCatalog(source, defaultCalendar(properties));
+    }
+
+    /**
+     * 業務日付の更新（画面・API で共有する）。業務日付の保存先（DB）があるときだけ作る。
+     *
+     * @param catalog カレンダー定義
+     * @param store   業務日付の保存先
+     * @return サービス
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean(JdbcBusinessDateStore.class)
+    public BusinessDateService businessDateService(CalendarCatalog catalog, JdbcBusinessDateStore store) {
+        return new BusinessDateService(catalog, store);
     }
 
     private static String defaultCalendar(BizcalProperties properties) {

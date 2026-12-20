@@ -7,6 +7,24 @@ spring:
     url: jdbc:postgresql://localhost:15432/appdb
     username: app
     password: app
+  security:
+    saml2:
+      relyingparty:
+        registration:
+          keycloak:
+            # SP の entityID は既定の {baseUrl}/saml2/service-provider-metadata/keycloak（Keycloak のクライアントID と合わせる）
+            signing:
+              credentials:
+                # 開発用の SP の署名鍵（config/saml）。本番では別の鍵を spring.config.additional-location などで指定する
+                - private-key-location: file:config/saml/sp-signing.key
+                  certificate-location: file:config/saml/sp-signing.crt
+            singlelogout:
+              url: "{baseUrl}/logout/saml2/slo"
+              response-url: "{baseUrl}/logout/saml2/slo"
+              binding: POST
+            assertingparty:
+              # Keycloak（compose/compose.yaml）の realm etude の IdP のメタデータ。起動時に読む
+              metadata-uri: http://localhost:18180/realms/etude/protocol/saml/descriptor
 
 app:
   bizcal:
@@ -14,6 +32,9 @@ app:
     default-calendar: etude
   file-space:
     base-directory: var/data
+    # 機能ID領域。キーは機能ID（Controller の @FunctionId）、値は基底ディレクトリからのサブパス
+    spaces:
+      web-files: functions/web-files
 
 server:
   port: 18080

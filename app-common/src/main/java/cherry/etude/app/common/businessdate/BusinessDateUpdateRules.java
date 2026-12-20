@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package cherry.etude.app.api.businessdate;
+package cherry.etude.app.common.businessdate;
 
 import cherry.bizcal.definition.DateRange;
 import cherry.bizval.Field;
@@ -23,19 +23,19 @@ import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 業務日付の更新の業務チェック。
+ * 業務日付の更新の業務チェック（画面・API で共有する）。
  *
  * @param date     業務日付
  * @param coverage カレンダーの有効範囲
  * @param managed  業務日付を DB で管理するカレンダーなら {@code true}
  */
-record UpdateRules(@Nullable LocalDate date, DateRange coverage, boolean managed) {
+record BusinessDateUpdateRules(@Nullable LocalDate date, DateRange coverage, boolean managed) {
 
-    static final Field<UpdateRules, LocalDate> DATE = Field.of("date", "業務日付", UpdateRules::date);
-    static final Field<UpdateRules, DateRange> COVERAGE = Field.of("coverage", "有効範囲", UpdateRules::coverage);
+    static final Field<BusinessDateUpdateRules, LocalDate> DATE = Field.of("date", "業務日付", BusinessDateUpdateRules::date);
+    static final Field<BusinessDateUpdateRules, DateRange> COVERAGE = Field.of("coverage", "有効範囲", BusinessDateUpdateRules::coverage);
 
-    static final ValidationSpec<UpdateRules> SPEC = ValidationSpec.<UpdateRules>builder()
-            .rule("calendar.managed", "業務日付を DB で管理する（managed の）カレンダーであること", UpdateRules::managed)
+    static final ValidationSpec<BusinessDateUpdateRules> SPEC = ValidationSpec.<BusinessDateUpdateRules>builder()
+            .rule("calendar.managed", "業務日付を DB で管理する（managed の）カレンダーであること", BusinessDateUpdateRules::managed)
             .message("業務日付を DB で管理する（managed の）カレンダーでないので、更新できません")
             .required(DATE, "date.required", "業務日付を指定すること")
             .rule(DATE, COVERAGE, "date.coverage", "カレンダーの有効範囲内であること", (d, c) -> c.contains(d))
