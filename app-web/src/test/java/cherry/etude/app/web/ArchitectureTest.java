@@ -19,6 +19,7 @@ package cherry.etude.app.web;
 import cherry.etude.app.common.test.AppArchRules;
 import cherry.filespace.archunit.FileSpaceArchRules;
 import cherry.etude.app.test.ArchitectureMetricsReport;
+import cherry.etude.app.test.ArchitectureRules;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -46,6 +47,11 @@ class ArchitectureTest {
     @Test
     void ファイル_API_を直接使わない() {
         FileSpaceArchRules.NO_DIRECT_FILE_ACCESS.check(classes);
+    }
+
+    @Test
+    void パッケージが循環しない() {
+        ArchitectureRules.packagesFreeOfCycles("cherry.etude.app.web").check(classes);
     }
 
     @Test

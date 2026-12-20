@@ -16,6 +16,8 @@
 
 package cherry.etude.app.common.businessdate;
 
+import cherry.etude.app.common.bizcal.BizcalAutoConfiguration;
+import cherry.etude.app.common.bizcal.CalendarCatalog;
 import java.time.Clock;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.boot.autoconfigure.ConfigurationCustomizer;
@@ -28,12 +30,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
 /**
- * 業務日付の保存先の自動構成。MyBatis（{@link SqlSessionTemplate}）があれば {@link MyBatisBusinessDateStore} の Bean を作る。
+ * 業務日付の保存先と更新の自動構成。MyBatis（{@link SqlSessionTemplate}）があれば {@link MyBatisBusinessDateStore} と
+ * {@link BusinessDateService} の Bean を作る。保存先は {@link cherry.bizcal.spi.BusinessDateStore} として業務カレンダーからも使われる。
  *
  * <p>{@link BusinessDateMapper} は {@code @MapperScan} で探さず、MyBatis の設定に直接加える。{@code @MapperScan} を置くと、
  * 各アプリのパッケージの {@code @Mapper} を Spring Boot が自動で探さなくなるため。
  */
-@AutoConfiguration(after = MybatisAutoConfiguration.class)
+@AutoConfiguration(after = {MybatisAutoConfiguration.class, BizcalAutoConfiguration.class})
 @ConditionalOnBean(SqlSessionTemplate.class)
 public class BusinessDateAutoConfiguration {
 
@@ -66,5 +69,18 @@ public class BusinessDateAutoConfiguration {
         return new MyBatisBusinessDateStore(sqlSession.getMapper(BusinessDateMapper.class),
                 clock.getIfAvailable(Clock::systemUTC),
                 environment.getProperty("spring.application.name", "unknown"));
+    }
+
+    /**
+     * 業務日付の更新（画面・API で共有する）。
+     *
+     * @param catalog カレンダー定義
+     * @param store   業務日付の保存先
+     * @return サービス
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public BusinessDateService businessDateService(CalendarCatalog catalog, MyBatisBusinessDateStore store) {
+        return new BusinessDateService(catalog, store);
     }
 }

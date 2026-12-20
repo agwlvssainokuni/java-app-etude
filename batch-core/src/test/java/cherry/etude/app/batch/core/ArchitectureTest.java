@@ -18,6 +18,7 @@ package cherry.etude.app.batch.core;
 
 import cherry.etude.app.batch.core.archunit.BatchArchRules;
 import cherry.etude.app.test.ArchitectureMetricsReport;
+import cherry.etude.app.test.ArchitectureRules;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -42,13 +43,18 @@ class ArchitectureTest {
         BatchArchRules.NO_SCOPED_VALUE_BINDING.check(sample);
     }
 
+    // 仕組みそのもの（main）。ディレクトリから読む。testFixtures があると、試験の実行時に自分の main が jar で渡され、
+    // パッケージの指定と DO_NOT_INCLUDE_JARS で読むと 1 つも読み込まれないため（試験の作業ディレクトリはモジュール）
+    final JavaClasses main = new ClassFileImporter()
+            .importPath(Path.of("build/classes/java/main"));
+
+    @Test
+    void パッケージが循環しない() {
+        ArchitectureRules.packagesFreeOfCycles("cherry.etude.app.batch.core").check(main);
+    }
+
     @Test
     void メトリクスを書き出す() throws IOException {
-        JavaClasses main = new ClassFileImporter()
-                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_JARS)
-                .withImportOption(location -> !location.contains("/testFixtures/"))
-                .importPackages("cherry.etude.app.batch.core");
         ArchitectureMetricsReport.write("batch-core", "cherry.etude.app.batch.core", main,
                 Path.of("build/reports/metrics/architecture.md"));
     }

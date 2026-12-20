@@ -20,9 +20,6 @@ import cherry.bizcal.engine.DefaultBizcal;
 import cherry.bizcal.spi.BusinessDateStore;
 import cherry.bizcal.spi.CalendarSource;
 import cherry.bizcal.yaml.YamlCalendarSource;
-import cherry.etude.app.common.businessdate.BusinessDateAutoConfiguration;
-import cherry.etude.app.common.businessdate.BusinessDateService;
-import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -30,7 +27,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -40,9 +36,10 @@ import org.springframework.core.env.Environment;
  * 業務カレンダーの自動構成。{@link cherry.bizcal.Bizcal}（{@link DefaultBizcal}）と {@link CalendarCatalog} の Bean を作る。
  *
  * <p>定義は {@code app.bizcal.definition-dir} の YAML から読む。managed 方式のカレンダーの業務日付は、
- * {@link BusinessDateStore} の Bean（{@link BusinessDateAutoConfiguration} が作る DB の保存先）から読む。
+ * {@link BusinessDateStore} の Bean から読む（DB の保存先は businessdate パッケージの自動構成が作る。
+ * このパッケージは bizcal ライブラリの {@link BusinessDateStore} だけを知り、businessdate パッケージには依存しない）。
  */
-@AutoConfiguration(after = BusinessDateAutoConfiguration.class)
+@AutoConfiguration
 @EnableConfigurationProperties(BizcalProperties.class)
 public class BizcalAutoConfiguration {
 
@@ -123,20 +120,6 @@ public class BizcalAutoConfiguration {
     @ConditionalOnMissingBean
     public CalendarCatalog calendarCatalog(CalendarSource source, BizcalProperties properties) {
         return new CalendarCatalog(source, defaultCalendar(properties));
-    }
-
-    /**
-     * 業務日付の更新（画面・API で共有する）。業務日付の保存先（DB）があるときだけ作る。
-     *
-     * @param catalog カレンダー定義
-     * @param store   業務日付の保存先
-     * @return サービス
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnBean(MyBatisBusinessDateStore.class)
-    public BusinessDateService businessDateService(CalendarCatalog catalog, MyBatisBusinessDateStore store) {
-        return new BusinessDateService(catalog, store);
     }
 
     private static String defaultCalendar(BizcalProperties properties) {

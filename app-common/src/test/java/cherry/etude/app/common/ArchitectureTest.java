@@ -17,20 +17,24 @@
 package cherry.etude.app.common;
 
 import cherry.etude.app.test.ArchitectureMetricsReport;
+import cherry.etude.app.test.ArchitectureRules;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import java.io.IOException;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
 
+    // main のクラスはディレクトリから読む。testFixtures があると、試験の実行時に自分の main が jar で渡され、
+    // パッケージの指定と DO_NOT_INCLUDE_JARS で読むと 1 つも読み込まれないため（試験の作業ディレクトリはモジュール）
     final JavaClasses classes = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_JARS)
-            .withImportOption(location -> !location.contains("/testFixtures/"))
-            .importPackages("cherry.etude.app.common");
+            .importPath(Path.of("build/classes/java/main"));
+
+    @Test
+    void パッケージが循環しない() {
+        ArchitectureRules.packagesFreeOfCycles("cherry.etude.app.common").check(classes);
+    }
 
     @Test
     void メトリクスを書き出す() throws IOException {

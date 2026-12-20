@@ -56,6 +56,10 @@ public final class ArchitectureMetricsReport {
      * @throws IOException 書き出しに失敗した場合
      */
     public static void write(String title, String rootPackage, JavaClasses classes, Path output) throws IOException {
+        if (classes.isEmpty()) {
+            // 読み込みの指定を誤ると、空の報告が黙って書き出される。気づけるよう失敗させる
+            throw new IllegalArgumentException("検査するクラスがありません（読み込みの指定を確かめてください）: " + rootPackage);
+        }
         MetricsComponents<JavaClass> components = MetricsComponents.from(classes, JavaClass::getPackageName);
         List<String> packages = components.stream().map(MetricsComponent::getIdentifier).sorted().toList();
         ComponentDependencyMetrics martin = ArchitectureMetrics.componentDependencyMetrics(components);
