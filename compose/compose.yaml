@@ -48,5 +48,39 @@ services:
       postgres:
         condition: service_healthy
 
+  # 外部の Tomcat 11 に WAR を置いて動かす確認用（プロファイル tomcat。既定では起動しない）。
+  #   ./gradlew assemble
+  #   docker compose -f compose/compose.yaml --profile tomcat up -d
+  # 画面は素の WAR（app-web-plain.war）を ROOT に置く（SAML の URL http://localhost:18080/... がそのまま使える）。
+  # API は実行可能 WAR（app-api.war）を /app-api に置く（どちらの WAR も外部の Tomcat に置けることを確かめる）。
+  # 画面の java -jar（ポート 18080）とは同時に動かせない。
+  tomcat:
+    profiles: ["tomcat"]
+    image: docker.io/library/tomcat:11.0.30-jre25-temurin
+    environment:
+      # application.yml の値のうち、コンテナの中で変わるものを環境変数で上書きする（両方のアプリに効く）
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/appdb
+      APP_BIZCAL_DEFINITIONDIR: /opt/etude/config/bizcal
+      APP_FILESPACE_BASEDIRECTORY: /opt/etude/var/data
+      # 画面：IdP のメタデータはコンテナの間で読む。SP の署名鍵はマウントした config/saml
+      SPRING_SECURITY_SAML2_RELYINGPARTY_REGISTRATION_KEYCLOAK_ASSERTINGPARTY_METADATAURI: http://keycloak:8080/realms/etude/protocol/saml/descriptor
+      SPRING_SECURITY_SAML2_RELYINGPARTY_REGISTRATION_KEYCLOAK_SIGNING_CREDENTIALS_0_PRIVATEKEYLOCATION: file:/opt/etude/config/saml/sp-signing.key
+      SPRING_SECURITY_SAML2_RELYINGPARTY_REGISTRATION_KEYCLOAK_SIGNING_CREDENTIALS_0_CERTIFICATELOCATION: file:/opt/etude/config/saml/sp-signing.crt
+      # API：公開鍵はコンテナの間で読む。発行者（iss）は application.yml の http://localhost:18180/realms/etude のまま確かめる
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/etude/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:${ETUDE_WEB_PORT:-18080}:8080"
+    volumes:
+      - ../app-web/build/libs/app-web-plain.war:/usr/local/tomcat/webapps/ROOT.war:ro,z
+      - ../app-api/build/libs/app-api.war:/usr/local/tomcat/webapps/app-api.war:ro,z
+      - ../config:/opt/etude/config:ro,z
+      - tomcat-data:/opt/etude/var/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
 volumes:
   postgres-data:
+  tomcat-data:

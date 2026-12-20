@@ -61,10 +61,10 @@ java-app-etude/
 ## 3. 実行可能 WAR とデプロイ可能 WAR（web / api）
 
 - `war` プラグインと Spring Boot プラグインを使い、`Application extends SpringBootServletInitializer` にする。
-- 組み込みの Tomcat は `providedRuntime` にする。
+- 組み込みの Tomcat は `providedRuntime` にする。Spring Boot 4 では `spring-boot-starter-tomcat-runtime`（Tomcat の本体だけ）を使う。`spring-boot-starter-tomcat` は Spring Boot と Spring の本体も連れてくるので、`providedRuntime` に置くとそれらが `WEB-INF/lib` から外れ、外部の Tomcat で起動しなくなる。
 - `bootWar` の成果物は、`java -jar` での起動と、外部の Tomcat 11（Servlet 6.1 / Jakarta EE 11）への配置の両方に使える。
 - 設定は外から渡す。外部 Tomcat では `spring.config.additional-location` を環境変数などで渡す。
-- 外部 Tomcat での確認用に、Tomcat 11 のコンテナを `compose` の任意のプロファイルとして用意する。
+- 外部 Tomcat での確認用に、Tomcat 11 のコンテナを `compose` の任意のプロファイル（`tomcat`）として用意する。画面の素の WAR を `ROOT`、API の実行可能 WAR を `/app-api` に置き、接続先と相対パスは環境変数で上書きする。
 
 ## 4. 認証と認可
 

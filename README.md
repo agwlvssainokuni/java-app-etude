@@ -150,6 +150,20 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:18081/api/business-date
 
 画面・API のハンドラには、機能ID（`@FunctionId`）をクラスかメソッドに付けます。ハンドラを呼ぶ間、仕組み（app-common の `FunctionIdHandlerAdapter`）が基盤の機能IDに束縛します。付け忘れたハンドラがあると起動に失敗します。
 
+## 外部の Tomcat に置く
+
+画面・API の WAR は、外部の Tomcat 11（Servlet 6.1 / Jakarta EE 11）にも置けます。`*.war`（実行可能 WAR）も `*-plain.war`（組み込みの Tomcat を含まない WAR）も置けます。
+
+開発用のコンテナには、確認用の Tomcat（プロファイル `tomcat`）があります。画面の素の WAR を `ROOT` に、API の実行可能 WAR を `/app-api` に置きます。
+
+```sh
+./gradlew assemble
+docker compose -f compose/compose.yaml --profile tomcat up -d
+# 画面：http://localhost:18080/　API：http://localhost:18080/app-api/api/business-date
+```
+
+外部の Tomcat では、作業ディレクトリが リポジトリのルートでないので、相対パスの設定（`app.bizcal.definition-dir`・`app.file-space.base-directory`・SP の署名鍵）や接続先を、環境変数や `spring.config.additional-location` で上書きします。`compose/compose.yaml` の `tomcat` の `environment` が例です。
+
 ## 開発用のコンテナ（PostgreSQL・Keycloak）
 
 `compose/compose.yaml` を、docker compose と podman compose のどちらでも動かせます。

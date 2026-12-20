@@ -27,10 +27,13 @@ plugins {
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 
+// 外部の Tomcat が持つもの（Tomcat の本体）だけを providedRuntime にする。
+// spring-boot-starter-tomcat は Spring Boot と Spring の本体も連れてくるので、providedRuntime に置くと
+// それらが WEB-INF/lib から外れ、外部の Tomcat で起動しなくなる。Tomcat の本体だけの -runtime を使う。
 // providedRuntime は implementation を引き継がないので、BOM をここにも入れる。
 dependencies {
     "providedRuntime"(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
-    "providedRuntime"(libs.findLibrary("spring-boot-starter-tomcat").get())
+    "providedRuntime"(libs.findLibrary("spring-boot-starter-tomcat-runtime").get())
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.bundling.BootWar>("bootWar") {
