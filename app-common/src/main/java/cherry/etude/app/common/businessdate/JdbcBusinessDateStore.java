@@ -20,6 +20,7 @@ import cherry.bizcal.spi.BusinessDateStore;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -87,7 +88,9 @@ public class JdbcBusinessDateStore implements BusinessDateStore {
      * @return 保存した行
      */
     public BusinessDateRecord save(String calendarId, LocalDate date, String updatedBy) {
-        OffsetDateTime now = OffsetDateTime.now(clock);
+        // PostgreSQL の timestamptz はマイクロ秒まで。返す値と保存した値をそろえるため、時計の値を切り捨てる
+        // （Linux の時計はナノ秒まで返す）
+        OffsetDateTime now = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);
         jdbc.sql("""
                 INSERT INTO business_date (calendar_id, business_date, updated_at, updated_by)
                 VALUES (:calendarId, :businessDate, :updatedAt, :updatedBy)

@@ -52,7 +52,7 @@ class JdbcBusinessDateStoreTest extends PostgresTestSupport {
         assertThat(store.find("test-save")).hasValueSatisfying(r -> {
             assertThat(r.businessDate()).isEqualTo(LocalDate.of(2027, 4, 1));
             assertThat(r.updatedBy()).isEqualTo("tester");
-            assertThat(r.updatedAt().toInstant()).isEqualTo(saved.updatedAt().toInstant());
+            assertThat(r.updatedAt().toInstant()).isEqualTo(saved.updatedAt().toInstant()); // 返した値と保存した値が同じ
         });
     }
 

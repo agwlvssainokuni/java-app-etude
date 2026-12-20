@@ -33,7 +33,7 @@ class BatchRunnerTest {
         BatchResult result = tester.run("hello", "name=batch", "times=2");
 
         assertThat(result.exitCode()).isZero();
-        assertThat(result.out()).contains("Hello, batch!\nHello, batch!\n");
+        assertThat(result.out().replace("\r\n", "\n")).contains("Hello, batch!\nHello, batch!\n"); // Windows の改行は \r\n
         assertThat(result.out()).contains("サブコマンドを開始します: hello {name=batch, times=2}");
         assertThat(result.out()).containsPattern("サブコマンドを終了します: hello NORMAL\\(0\\) \\d+\\.\\d{3}s");
     }
