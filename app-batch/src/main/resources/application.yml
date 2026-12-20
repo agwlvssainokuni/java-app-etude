@@ -12,7 +12,7 @@ spring:
     username: app
     password: app
 
-# サブコマンドの出力（標準出力）が埋もれないよう、ログは警告以上と、このアプリと仕組みのものだけを出す
+# コマンドの出力（標準出力）が埋もれないよう、ログは警告以上と、このアプリと仕組みのものだけを出す
 logging:
   level:
     root: warn
@@ -24,6 +24,6 @@ app:
     default-calendar: etude
   file-space:
     base-directory: var/data
-    # 機能ID領域。キーは機能ID（= サブコマンド名）、値は基底ディレクトリからのサブパス
+    # 機能ID領域。キーは機能ID（= コマンド名）、値は基底ディレクトリからのサブパス
     spaces:
       business-calendar: functions/business-calendar

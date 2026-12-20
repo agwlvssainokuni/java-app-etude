@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 中断（Ctrl+C・SIGTERM）を受け取るシャットダウンフック。サブコマンドに中断を知らせ、終わるのを待って（上限あり）、
+ * 中断（Ctrl+C・SIGTERM）を受け取るシャットダウンフック。コマンドに中断を知らせ、終わるのを待って（上限あり）、
  * 終了コード 8 で JVM を止める。
  */
 final class ShutdownGuard {
@@ -65,7 +65,7 @@ final class ShutdownGuard {
     void onShutdown() {
         Optional<ExitStatus> finished = cancellation.request();
         if (finished.isPresent()) {
-            // 中断より先にサブコマンドが終わっていた
+            // 中断より先にコマンドが終わっていた
             halt.accept(finished.get().code());
             return;
         }

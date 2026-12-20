@@ -31,7 +31,7 @@ public record BatchProperties(@DefaultValue ShutdownProperties shutdown) {
     /**
      * 中断の扱い。
      *
-     * @param gracePeriod 中断を受け取ってから、サブコマンドが終わるのを待つ上限
+     * @param gracePeriod 中断を受け取ってから、コマンドが終わるのを待つ上限
      */
     public record ShutdownProperties(@DefaultValue("10s") Duration gracePeriod) {
     }

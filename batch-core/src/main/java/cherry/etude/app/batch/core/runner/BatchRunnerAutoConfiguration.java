@@ -22,7 +22,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 /**
- * バッチの仕組みの自動構成。サブコマンドを実行する {@link BatchRunner} を登録する。
+ * バッチの仕組みの自動構成。コマンドを実行する {@link BatchRunner} を登録する。
  */
 @AutoConfiguration
 @EnableConfigurationProperties(BatchProperties.class)

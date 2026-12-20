@@ -15,7 +15,7 @@
  */
 
 /**
- * サブコマンド {@code business-date}（業務日付の参照・更新）。
+ * コマンド {@code business-date}（業務日付の参照・更新）。
  */
 @NullMarked
 package cherry.etude.app.batch.businessdate;

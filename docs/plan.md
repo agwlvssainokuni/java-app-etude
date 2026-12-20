@@ -93,14 +93,14 @@ java-app-etude/
 
 | 対象 | 機能IDの束縛（仕組みがする） | 機能ID | 実行識別名 |
 |---|---|---|---|
-| batch | サブコマンドの実行の間 | サブコマンド名 | `run-name=` で受け取る（宣言したサブコマンドだけ） |
+| batch | コマンドの実行の間 | コマンド名 | `run-name=` で受け取る（宣言したコマンドだけ） |
 | web / api | ハンドラの呼び出しの間 | Controller の `@FunctionId` 注釈 | 束縛しない |
 
 ### batch
 
-- java-cli-etude と同じく、サブコマンドの実行を `ScopedValue.where(FUNCTION_ID, サブコマンド名)` で包む。
+- java-cli-etude と同じく、コマンドの実行を `ScopedValue.where(FUNCTION_ID, コマンド名)` で包む。
 - 実行識別名にも対応する（java-cli-etude と同じ）。
-  - `ArgumentSpecBuilder#runName(説明)` で宣言したサブコマンドだけが `run-name=...` を受け取る。`run-name` は予約した引数名。
+  - `ArgumentSpecBuilder#runName(説明)` で宣言したコマンドだけが `run-name=...` を受け取る。`run-name` は予約した引数名。
   - 指定があれば `.where(RUN_NAME, 値)` も並べて束縛し、`CommandContext#runName()` で値を取れる。
   - 実行領域は `app.file-space.run-spaces`（機能ID・実行識別名・サブパスの組の一覧）で定義する。
 - java-cli-etude と違い、`CommandContext#fileSpaceManager()` は持たない（仕組みは `FileSpaceManager` を開かない）。
@@ -183,7 +183,7 @@ public class OrderImportController {
   - 設定の接頭辞は `app.batch.*`（中断を待つ上限 `app.batch.shutdown.grace-period`、既定 10 秒）。
   - testFixtures：`BatchTester`（`CliTester` 相当）と `BatchArchRules`（実行の仕組みに依存しない・`ScopedValue.where` を呼ばない）。
 
-### サブコマンド `business-date`（業務日付の参照・更新）
+### コマンド `business-date`（業務日付の参照・更新）
 
 ```
 business-date                                         # 参照（action=show が既定）
@@ -202,7 +202,7 @@ business-date calendar=osaka ...                      # カレンダーの指定
   - `updated_at`（更新日時）と `updated_by`（バッチ名）も記録する。
 - 引数の業務チェック（排他の指定、日付がカレンダーの有効範囲内か）は java-business-validator で書く。
 
-### サブコマンド `business-calendar`（営業日カレンダーの表示）
+### コマンド `business-calendar`（営業日カレンダーの表示）
 
 ```
 business-calendar                 # 今年度（業務日付を含む業務年）
@@ -270,7 +270,7 @@ Gradle 標準の `pmd` プラグインで PMD 7（Java 25 対応の版）を使�
   - Robert C. Martin のメトリクス（Ca・Ce・不安定度 I・抽象度 A・主系列からの距離 D）
   - Lakos のメトリクス（CCD・ACD など）
   - 可視性のメトリクス
-- 任意：java-feature-scale-analyzer で、機能（画面・API・サブコマンド）ごとのコードの規模を測る。
+- 任意：java-feature-scale-analyzer で、機能（画面・API・コマンド）ごとのコードの規模を測る。
 
 ## 9. 進め方（フェーズ）
 

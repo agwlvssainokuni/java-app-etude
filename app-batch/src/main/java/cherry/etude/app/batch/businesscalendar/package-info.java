@@ -15,7 +15,7 @@
  */
 
 /**
- * サブコマンド {@code business-calendar}（営業日カレンダーの表示）。
+ * コマンド {@code business-calendar}（営業日カレンダーの表示）。
  */
 @NullMarked
 package cherry.etude.app.batch.businesscalendar;

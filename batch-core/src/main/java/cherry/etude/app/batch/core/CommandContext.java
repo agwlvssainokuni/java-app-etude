@@ -20,14 +20,14 @@ import cherry.etude.app.batch.core.argument.Arguments;
 import java.util.Optional;
 
 /**
- * サブコマンドの実行の文脈。
+ * コマンドの実行の文脈。
  */
 public interface CommandContext {
 
     /**
-     * サブコマンド名（kebab-case）を返す。機能IDと同じ。
+     * コマンド名（kebab-case）を返す。機能IDと同じ。
      *
-     * @return サブコマンド名
+     * @return コマンド名
      */
     String name();
 

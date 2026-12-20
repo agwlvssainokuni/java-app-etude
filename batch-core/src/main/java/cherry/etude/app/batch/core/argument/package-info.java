@@ -15,7 +15,7 @@
  */
 
 /**
- * サブコマンドの引数（{@code name=value}）の定義と解析。
+ * コマンドの引数（{@code name=value}）の定義と解析。
  */
 @NullMarked
 package cherry.etude.app.batch.core.argument;

@@ -15,7 +15,7 @@
  */
 
 /**
- * サブコマンドが共有する補助。
+ * コマンドが共有する補助。
  */
 @NullMarked
 package cherry.etude.app.batch.support;

@@ -34,7 +34,7 @@ public final class BatchLauncher {
     }
 
     /**
-     * アプリを起動し、サブコマンドを実行する。
+     * アプリを起動し、コマンドを実行する。
      *
      * @param source 構成クラス
      * @param args   コマンドラインの引数
@@ -45,7 +45,7 @@ public final class BatchLauncher {
     }
 
     /**
-     * アプリを起動し、サブコマンドを実行する。
+     * アプリを起動し、コマンドを実行する。
      *
      * @param sources 構成クラス
      * @param args    コマンドラインの引数
@@ -54,7 +54,7 @@ public final class BatchLauncher {
     public static int run(Class<?>[] sources, String... args) {
         try {
             SpringApplication application = new SpringApplication(sources);
-            // 中断（Ctrl+C・SIGTERM）は仕組みが扱う。Spring の終了の処理が実行中のサブコマンドと並行に走らないよう、
+            // 中断（Ctrl+C・SIGTERM）は仕組みが扱う。Spring の終了の処理が実行中のコマンドと並行に走らないよう、
             // Spring のシャットダウンフックは登録しない。ログを止めるフックも登録しない（中断のログを最後まで出すため）
             application.setRegisterShutdownHook(false);
             application.setDefaultProperties(Map.of("logging.register-shutdown-hook", "false"));

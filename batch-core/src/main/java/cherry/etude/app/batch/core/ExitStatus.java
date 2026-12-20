@@ -17,7 +17,7 @@
 package cherry.etude.app.batch.core;
 
 /**
- * サブコマンドの終了状態と、プロセスの終了コード。
+ * コマンドの終了状態と、プロセスの終了コード。
  */
 public enum ExitStatus {
 
@@ -27,7 +27,7 @@ public enum ExitStatus {
     /** 警告（4）。処理は終えたが、知らせることがある。 */
     WARNING(4),
 
-    /** 異常（8）。サブコマンドがない・不明・引数の誤り・実行中の例外・中断・起動の失敗も含む。 */
+    /** 異常（8）。コマンドがない・不明・引数の誤り・実行中の例外・中断・起動の失敗も含む。 */
     ERROR(8);
 
     private final int code;

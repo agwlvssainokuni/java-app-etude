@@ -53,7 +53,7 @@ public class BusinessCalendar implements BatchCommand {
     private final FileSpaces fileSpaces;
 
     /**
-     * サブコマンドを作る。
+     * コマンドを作る。
      *
      * @param bizcal     業務カレンダー
      * @param catalog    カレンダー定義

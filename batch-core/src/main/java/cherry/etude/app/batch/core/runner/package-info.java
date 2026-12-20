@@ -15,7 +15,7 @@
  */
 
 /**
- * サブコマンドの実行の仕組み（内部。アプリのクラスは依存しない）。
+ * コマンドの実行の仕組み（内部。アプリのクラスは依存しない）。
  */
 @NullMarked
 package cherry.etude.app.batch.core.runner;

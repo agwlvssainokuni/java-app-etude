@@ -23,7 +23,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.jspecify.annotations.Nullable;
 
-/** 中断の要求と、サブコマンドの終わりを、実行のスレッドとシャットダウンのスレッドの間で受け渡す。 */
+/** 中断の要求と、コマンドの終わりを、実行のスレッドとシャットダウンのスレッドの間で受け渡す。 */
 final class Cancellation {
 
     private final Thread worker;

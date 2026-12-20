@@ -75,7 +75,7 @@ public final class BatchTester {
     /**
      * 実行する。
      *
-     * @param args サブコマンド名と引数
+     * @param args コマンド名と引数
      * @return 結果
      */
     public BatchResult run(String... args) {

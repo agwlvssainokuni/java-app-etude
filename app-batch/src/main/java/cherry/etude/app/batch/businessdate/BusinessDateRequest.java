@@ -23,7 +23,7 @@ import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * サブコマンド {@code business-date} の指定（業務チェックの対象）。
+ * コマンド {@code business-date} の指定（業務チェックの対象）。
  *
  * @param action   操作
  * @param date     更新する日付

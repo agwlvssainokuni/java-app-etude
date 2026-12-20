@@ -66,7 +66,7 @@ public class BusinessDate implements BatchCommand {
     private final Clock clock;
 
     /**
-     * サブコマンドを作る。
+     * コマンドを作る。
      *
      * @param bizcal  業務カレンダー
      * @param catalog カレンダー定義

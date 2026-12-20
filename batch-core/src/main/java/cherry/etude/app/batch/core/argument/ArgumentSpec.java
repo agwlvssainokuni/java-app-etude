@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * サブコマンドの引数の仕様（不変）。{@link #builder()} で組み立てる。
+ * コマンドの引数の仕様（不変）。{@link #builder()} で組み立てる。
  *
  * <pre>{@code
  * static final ArgumentSpec SPEC = ArgumentSpec.builder()
@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 public final class ArgumentSpec {
 
-    /** 実行識別名の引数名。{@link ArgumentSpecBuilder#runName(String)} で宣言したサブコマンドだけが受け取る。 */
+    /** 実行識別名の引数名。{@link ArgumentSpecBuilder#runName(String)} で宣言したコマンドだけが受け取る。 */
     public static final String RUN_NAME = "run-name";
 
     private static final ArgumentSpec NONE = new ArgumentSpec(Map.of());

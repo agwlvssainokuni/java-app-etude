@@ -33,11 +33,11 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.ExitCodeGenerator;
 
 /**
- * サブコマンドを実行する。コマンドラインの {@code --} で始まらない引数のうち、先頭がサブコマンド名、残りがその引数。
+ * コマンドを実行する。コマンドラインの {@code --} で始まらない引数のうち、先頭がコマンド名、残りがその引数。
  *
  * <ol>
- *   <li>サブコマンドを探し、引数を解析する（誤りは使い方を出して 8）</li>
- *   <li>機能ID（= サブコマンド名）と、実行識別名（受け取る場合の {@code run-name=...}）を束縛して実行する</li>
+ *   <li>コマンドを探し、引数を解析する（誤りは使い方を出して 8）</li>
+ *   <li>機能ID（= コマンド名）と、実行識別名（受け取る場合の {@code run-name=...}）を束縛して実行する</li>
  *   <li>開始と終了（終了状態・終了コード・経過時間）を記録する</li>
  * </ol>
  */
@@ -127,7 +127,7 @@ public class BatchRunner implements ApplicationRunner, ExitCodeGenerator {
         return status;
     }
 
-    /** 機能ID（= サブコマンド名）と、指定があれば実行識別名を束縛する。 */
+    /** 機能ID（= コマンド名）と、指定があれば実行識別名を束縛する。 */
     private static ScopedValue.Carrier bind(String name, Arguments arguments) {
         ScopedValue.Carrier carrier = ScopedValue.where(ExecutionContext.FUNCTION_ID, name);
         Optional<String> runName = arguments.runName();
