@@ -22,12 +22,12 @@ import java.time.YearMonth;
 import org.mapstruct.Mapper;
 
 /**
- * 業務日付の状態（model）を、API の応答（DTO）に詰め替える。実装は MapStruct が生成する（Spring の Bean になる）。
+ * 業務日付の状態（model）を、API の応答（DTO）に詰め替える（MapStruct。名前は MyBatis の Mapper と区別して Converter にする）。実装は MapStruct が生成する（Spring の Bean になる）。
  *
  * <p>同じ名前の項目はそのまま写す。型が違う項目は、下の default メソッドで変換する。
  */
 @Mapper
-public interface BusinessDateResponseMapper {
+public interface BusinessDateResponseConverter {
 
     /**
      * 応答を作る。

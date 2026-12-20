@@ -21,7 +21,7 @@ import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 業務日付の応答。{@link BusinessDateResponseMapper} が業務日付の状態から作る。
+ * 業務日付の応答。{@link BusinessDateResponseConverter} が業務日付の状態から作る。
  *
  * @param calendarId   カレンダーの ID
  * @param businessDate 業務日付

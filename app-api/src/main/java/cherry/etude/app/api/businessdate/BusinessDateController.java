@@ -39,17 +39,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class BusinessDateController {
 
     private final BusinessDateService service;
-    private final BusinessDateResponseMapper mapper;
+    private final BusinessDateResponseConverter converter;
 
     /**
      * Controller を作る。
      *
-     * @param service 業務日付の参照と更新
-     * @param mapper  応答への詰め替え
+     * @param service   業務日付の参照と更新
+     * @param converter 応答への詰め替え
      */
-    public BusinessDateController(BusinessDateService service, BusinessDateResponseMapper mapper) {
+    public BusinessDateController(BusinessDateService service, BusinessDateResponseConverter converter) {
         this.service = service;
-        this.mapper = mapper;
+        this.converter = converter;
     }
 
     /**
@@ -61,7 +61,7 @@ public class BusinessDateController {
     @GetMapping
     @PreAuthorize("hasRole('USER')")
     public BusinessDateResponse get(@RequestParam(required = false) @Nullable String calendar) {
-        return mapper.toResponse(service.status(calendar));
+        return converter.toResponse(service.status(calendar));
     }
 
     /**
@@ -76,6 +76,6 @@ public class BusinessDateController {
     @PreAuthorize("hasRole('ADMIN')")
     public BusinessDateResponse update(@RequestBody UpdateBusinessDateRequest request, Authentication authentication) {
         BusinessDateRecord saved = service.update(request.calendar(), request.date(), "api/" + authentication.getName());
-        return mapper.toResponse(service.status(saved.calendarId()));
+        return converter.toResponse(service.status(saved.calendarId()));
     }
 }
