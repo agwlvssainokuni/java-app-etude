@@ -221,8 +221,8 @@ CREATE TABLE business_date (
 ```
 
 - `JdbcBusinessDateStore` は app-common に置き、web / api / batch で共有する。
-  - 読むたびに DB を参照する（キャッシュするかは要検討。web / api が更新をすぐ反映できるかに関わる）。
-- 初期データは Flyway で入れる。
+  - 読むたびに DB を参照する（手元に持たない）。ほかのアプリの更新がすぐに見える。
+- 表と初期データは Flyway で作る。マイグレーションは各アプリの起動時に実行する（Spring Boot の自動構成。止めるときは `spring.flyway.enabled=false`）。
 
 ## 7. コンテナ（podman / docker）
 
@@ -282,7 +282,9 @@ Gradle 標準の `pmd` プラグインで PMD 7（Java 25 対応の版）を使�
 
 batch は web と API に依存しないので、早い段階で通しの動作（DB、カレンダー、ファイル領域）を確かめられる。そのため 3〜4 を先に置く。
 
-## 10. 残る論点
+## 10. 決めたこと（作りながら）
 
-- `JdbcBusinessDateStore` でキャッシュするか（web / api での反映の速さとの兼ね合い）。
-- DB のマイグレーションを誰が実行するか（バッチの `db-migrate` サブコマンドか、各アプリの起動時か）。
+- 業務日付の保存先は手元に持たない（キャッシュしない）。
+- マイグレーションは各アプリの起動時に実行する。
+- `BusinessDateStore` の更新者（`updated_by`）の既定値はアプリ名（`spring.application.name`）。バッチは自分の名前を渡して保存する。
+- `Bizcal` が答えない事柄（managed 方式か、休日の名前）は、同じ定義の供給元を読む `CalendarCatalog` が答える。

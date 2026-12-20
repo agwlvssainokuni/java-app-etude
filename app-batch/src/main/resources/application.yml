@@ -1,0 +1,19 @@
+# バッチのアプリの設定。相対パスはリポジトリのルートを起点とする（ルートで起動する）。
+# 接続先は compose/compose.yaml の開発用のコンテナ。本番では spring.config.additional-location などで上書きする。
+spring:
+  application:
+    name: app-batch
+  datasource:
+    url: jdbc:postgresql://localhost:15432/appdb
+    username: app
+    password: app
+  main:
+    banner-mode: off
+    web-application-type: none
+
+app:
+  bizcal:
+    definition-dir: config/bizcal
+    default-calendar: etude
+  file-space:
+    base-directory: var/data

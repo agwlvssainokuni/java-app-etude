@@ -17,6 +17,7 @@
 // 共通ライブラリ：ファイル領域・業務カレンダー・業務日付の保存先・DB・業務チェックの共通の部品。
 plugins {
     id("etude.library-conventions")
+    `java-test-fixtures`
 }
 
 dependencies {
@@ -24,4 +25,18 @@ dependencies {
     api(libs.file.space.manager)
     api(libs.business.validator)
     api(libs.business.calendar)
+
+    // 業務日付の保存先（PostgreSQL）と、そのマイグレーション（Flyway。各アプリの起動時に実行する）
+    api(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.flyway)
+    runtimeOnly(libs.flyway.database.postgresql)
+    runtimeOnly(libs.postgresql)
+
+    // DB の試験は Testcontainers の PostgreSQL で行う（Docker がなければ飛ばす）。
+    // 試験の基底（PostgresTestSupport）は testFixtures に置き、各アプリの試験でも使う。
+    testFixturesApi(libs.spring.boot.starter.test)
+    testFixturesApi(libs.spring.boot.testcontainers)
+    testFixturesApi(libs.testcontainers.postgresql)
+    testFixturesApi(libs.testcontainers.junit.jupiter)
+    testImplementation(testFixtures(libs.file.space.manager))
 }

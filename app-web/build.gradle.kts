@@ -22,4 +22,6 @@ plugins {
 dependencies {
     implementation(project(":app-common"))
     implementation(libs.spring.boot.starter.webmvc)
+
+    testImplementation(testFixtures(project(":app-common")))
 }

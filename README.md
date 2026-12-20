@@ -41,6 +41,27 @@ git submodule update --init
 - PMD：複雑性の上限（`config/pmd/complexity.xml`）。報告は `*/build/reports/pmd/`
 - JaCoCo：カバレッジと循環的複雑度の報告（`*/build/reports/jacoco/`）。下限は設けない
 
+DB を使う試験は、Testcontainers で PostgreSQL のコンテナを起動します。Docker が見つからなければ、その試験は飛ばされます（失敗にはなりません）。
+colima のように Docker の socket が既定の場所（`/var/run/docker.sock`）にない環境では、環境変数を設定します。
+
+```sh
+# colima の例
+export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
+
+## 設定
+
+各アプリの `src/main/resources/application.yml` に、開発用のコンテナにつなぐ設定を書いています。相対パスはリポジトリのルートを起点とするので、アプリはルートで起動します（`bootRun` もルートで動かします）。
+
+| 設定 | 内容 | 既定値 |
+|---|---|---|
+| `spring.datasource.*` | DB（PostgreSQL）。表は各アプリの起動時に Flyway が作る（`app-common/src/main/resources/db/migration`） | `localhost:15432/appdb` |
+| `app.bizcal.definition-dir` | 業務カレンダーの定義（[config/bizcal](config/bizcal/README.md)） | `config/bizcal` |
+| `app.bizcal.default-calendar` | 標準カレンダー | `etude` |
+| `app.file-space.base-directory` | ファイル領域の基底ディレクトリ（存在していなければならない） | `var/data` |
+| `app.file-space.spaces.<機能ID>` | 機能ID領域のサブパス | なし |
+
 ## 開発用のコンテナ（PostgreSQL・Keycloak）
 
 `compose/compose.yaml` を、docker compose と podman compose のどちらでも動かせます。

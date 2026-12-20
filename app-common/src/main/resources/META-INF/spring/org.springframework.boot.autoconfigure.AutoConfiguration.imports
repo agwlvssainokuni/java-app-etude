@@ -1,0 +1,3 @@
+cherry.etude.app.common.filespace.FileSpacesAutoConfiguration
+cherry.etude.app.common.businessdate.BusinessDateAutoConfiguration
+cherry.etude.app.common.bizcal.BizcalAutoConfiguration

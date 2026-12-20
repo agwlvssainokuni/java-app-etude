@@ -40,3 +40,8 @@ tasks.named<org.springframework.boot.gradle.tasks.bundling.BootWar>("bootWar") {
 tasks.named<War>("war") {
     archiveFileName = "${project.name}-plain.war"
 }
+
+// bootRun はリポジトリのルートで動かす（設定の相対パス config/・var/ をルートからたどるため）。
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+    workingDir = rootDir
+}

@@ -1,0 +1,24 @@
+# 標準カレンダー（app.bizcal.default-calendar）
+#
+# - 土日・祝日・年末年始（12/29〜1/3）は休業
+# - 業務日付は DB（表 business_date）が保持する（managed）。バッチ business-date で参照・更新する
+# - 業務年月は月末締め（暦月と同じ）
+# - 業務年は 4 月始まり（年度）
+id: etude
+timezone: Asia/Tokyo
+coverage: {from: 2020-01-01, to: 2050-12-31}
+
+businessDate:
+  source: managed
+
+workdays:
+  weekdays: [MON, TUE, WED, THU, FRI]
+  holidaySets: [jp-national, jp-year-end]
+
+months:
+  rules:
+    - {closing: {day: end}}
+
+years:
+  rules:
+    - {startMonth: 4}

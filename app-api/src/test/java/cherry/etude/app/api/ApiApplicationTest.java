@@ -16,11 +16,12 @@
 
 package cherry.etude.app.api;
 
+import cherry.etude.app.common.test.PostgresTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ApiApplicationTest {
+class ApiApplicationTest extends PostgresTestSupport {
 
     @Test
     void アプリケーションのコンテキストが起動する() {

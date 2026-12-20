@@ -4,3 +4,9 @@ build/
 
 # IntelliJ IDEA のプロジェクトの設定（各自の環境のもの）
 .idea/
+
+# ファイル領域の基底ディレクトリの既定値（各アプリの app.file-space.base-directory）。ディレクトリだけを残す
+var/*
+!var/data/
+var/data/*
+!var/data/.gitkeep

@@ -59,6 +59,7 @@ dependencies {
 plugins.withId("java-test-fixtures") {
     dependencies {
         "testFixturesImplementation"(platform(SpringBootPlugin.BOM_COORDINATES))
+        "testFixturesImplementation"(lib("jspecify"))
     }
 }
 
