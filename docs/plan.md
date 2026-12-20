@@ -76,6 +76,16 @@ java-app-etude/
 - 依存は、入口 → Service → model と、Service → データアクセスの一方向。
 - リポジトリの interface は挟まない（MyBatis の Mapper のインタフェースが DB との境目）。MyBatis は model に直接写し、表と model がずれたら行の record を別に作る。
 - DTO と model の詰め替えは入口の層だけでする（MapStruct の `…Converter`）。
+- Service の入出力の model の名前：
+  | 種類 | 名前 | 例 |
+  |---|---|---|
+  | in：更新の指示 | `<動詞><対象>Command` | `UpdateBusinessDateCommand` |
+  | in：検索の条件 | `<対象>Criteria` | `FileCriteria` |
+  | out：保存しているもの | 業務の名詞 | `BusinessDateRecord`（下の例外） |
+  | out：計算・集約したもの | 名詞＋意味の接尾辞（`…Status`・`…Summary`・`…Detail`） | `BusinessDateStatus` |
+  - 引数が 2〜3 個の単純な値なら model を作らず引数のまま渡す。項目が増えたとき、画面・API・バッチで同じ指示を組み立てるときに `…Command` を作る。
+  - `…Request`・`…Response` は入口の DTO の名前なので使わない。`…Dto`・`…Model`・`…Info`・`…Data`（中身を表さない）、`…Entity`（JPA を使わない）も使わない。
+  - 例外：業務日付の保存しているものは `BusinessDateRecord` とする（`BusinessDate` はバッチのコマンドのクラス名で、コマンド名から決まるため）。
 - ArchUnit で守る（`LayerArchRules`。app-common と各アプリの ArchitectureTest で検査する）：
   - 入口（Controller・BatchCommand）は MyBatis の Mapper と保存先を直接使わない。
   - `@Transactional` は `…Service` だけに付ける。
