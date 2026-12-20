@@ -22,4 +22,9 @@ plugins {
 dependencies {
     implementation(project(":app-common"))
     implementation(project(":batch-core"))
+
+    testImplementation(testFixtures(project(":app-common")))
+    testImplementation(testFixtures(project(":batch-core")))
+    testImplementation(testFixtures(libs.file.space.manager))
+    testImplementation(libs.business.validator.assertj)
 }

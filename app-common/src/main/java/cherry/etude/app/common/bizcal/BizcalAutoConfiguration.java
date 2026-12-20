@@ -24,11 +24,14 @@ import cherry.etude.app.common.businessdate.BusinessDateAutoConfiguration;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 
 /**
  * 業務カレンダーの自動構成。{@link cherry.bizcal.Bizcal}（{@link DefaultBizcal}）と {@link CalendarCatalog} の Bean を作る。
@@ -45,14 +48,22 @@ public class BizcalAutoConfiguration {
     }
 
     /**
-     * 業務日付・業務日時の計算に使う時計。試験では固定の時計に差し替える。
+     * 業務日付・業務日時・実日付の計算に使う時計。
      *
-     * @return システムの時計（UTC。業務日付は各カレンダーのタイムゾーンで求める）
+     * <p>{@code app.clock.fixed}（ISO-8601 の日時。例 {@code 2026-12-21T09:00:00+09:00}）を指定すると、その時刻で止まった時計にする。
+     * 試験と動作確認のための設定で、本番では指定しない。
+     *
+     * @param environment 設定
+     * @return 時計（UTC。業務日付は各カレンダーのタイムゾーンで求める）
      */
     @Bean
     @ConditionalOnMissingBean
-    public Clock clock() {
-        return Clock.systemUTC();
+    public Clock clock(Environment environment) {
+        String fixed = environment.getProperty("app.clock.fixed");
+        if (fixed == null || fixed.isBlank()) {
+            return Clock.systemUTC();
+        }
+        return Clock.fixed(OffsetDateTime.parse(fixed).toInstant(), ZoneOffset.UTC);
     }
 
     /**

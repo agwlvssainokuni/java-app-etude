@@ -41,7 +41,7 @@ public abstract class PostgresTestSupport {
     /** 試験の間、共有する PostgreSQL。 */
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.7");
+    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.7");
 
     /** 派生クラスが作る。 */
     protected PostgresTestSupport() {

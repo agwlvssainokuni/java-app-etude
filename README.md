@@ -62,6 +62,49 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 | `app.file-space.base-directory` | ファイル領域の基底ディレクトリ（存在していなければならない） | `var/data` |
 | `app.file-space.spaces.<機能ID>` | 機能ID領域のサブパス | なし |
 
+## バッチ
+
+```sh
+java -jar app-batch/build/libs/app-batch.jar [--spring.prop=value ...] <subcommand> [name=value ...]
+```
+
+リポジトリのルートで実行します（設定の相対パスのため）。終了コードは 正常 `0`・警告 `4`・異常 `8` です。`help` で一覧を、`help <subcommand>` で引数を出します。
+
+### business-date：業務日付の参照・更新
+
+```sh
+java -jar app-batch/build/libs/app-batch.jar business-date                                    # 参照
+java -jar app-batch/build/libs/app-batch.jar business-date action=update date=2027-01-04      # 指定した日付に更新
+java -jar app-batch/build/libs/app-batch.jar business-date action=update                      # 実日付に更新
+java -jar app-batch/build/libs/app-batch.jar business-date action=update offset=-1            # 実日付の前日
+java -jar app-batch/build/libs/app-batch.jar business-date action=update offset=1 unit=workday   # 実日付の翌営業日
+```
+
+| 引数 | 内容 |
+|---|---|
+| `action` | `show`（参照。既定）または `update`（更新） |
+| `calendar` | カレンダーの ID（省略時は標準カレンダー `etude`） |
+| `date` | 更新する日付（`yyyy-MM-dd`） |
+| `offset` | 実日付からのずれ（-366〜366）。`date` とは同時に指定できない |
+| `unit` | `offset` の単位。`day`（暦日。既定）または `workday`（営業日。正なら実日付より後の n 番目の営業日、負なら前の n 番目、0 なら実日付か翌営業日） |
+
+更新できるのは、業務日付を DB で管理する（managed の）カレンダーだけです。実日付はカレンダーのタイムゾーンで求めます。
+動作確認では `--app.clock.fixed=2026-12-21T09:00:00+09:00` で時計を止められます。
+
+### business-calendar：営業日カレンダーの表示
+
+```sh
+java -jar app-batch/build/libs/app-batch.jar business-calendar                      # 今年度（業務日付を含む業務年）
+java -jar app-batch/build/libs/app-batch.jar business-calendar year=2027            # 2027 年度
+java -jar app-batch/build/libs/app-batch.jar business-calendar output=fy.txt        # ファイル領域にも書き出す
+```
+
+| 引数 | 内容 |
+|---|---|
+| `year` | 年度（省略時は業務日付を含む年度） |
+| `calendar` | カレンダーの ID（省略時は標準カレンダー） |
+| `output` | 書き出すファイル（機能ID領域 `app.file-space.spaces.business-calendar` からの相対パス） |
+
 ## 開発用のコンテナ（PostgreSQL・Keycloak）
 
 `compose/compose.yaml` を、docker compose と podman compose のどちらでも動かせます。

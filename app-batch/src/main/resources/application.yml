@@ -1,15 +1,22 @@
 # バッチのアプリの設定。相対パスはリポジトリのルートを起点とする（ルートで起動する）。
-# 接続先は compose/compose.yaml の開発用のコンテナ。本番では spring.config.additional-location などで上書きする。
+# 接続先は compose/compose.yaml の開発用のコンテナ。本番では --spring.config.additional-location=... などで上書きする。
 spring:
   application:
     name: app-batch
+  main:
+    banner-mode: "off"  # YAML では引用符がないと真偽値の false になる
+    log-startup-info: false
+    web-application-type: none
   datasource:
     url: jdbc:postgresql://localhost:15432/appdb
     username: app
     password: app
-  main:
-    banner-mode: off
-    web-application-type: none
+
+# サブコマンドの出力（標準出力）が埋もれないよう、ログは警告以上と、このアプリと仕組みのものだけを出す
+logging:
+  level:
+    root: warn
+    cherry.etude.app: info
 
 app:
   bizcal:
@@ -17,3 +24,6 @@ app:
     default-calendar: etude
   file-space:
     base-directory: var/data
+    # 機能ID領域。キーは機能ID（= サブコマンド名）、値は基底ディレクトリからのサブパス
+    spaces:
+      business-calendar: functions/business-calendar

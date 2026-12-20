@@ -16,7 +16,7 @@
 
 package cherry.etude.app.batch;
 
-import org.springframework.boot.SpringApplication;
+import cherry.etude.app.batch.core.BatchLauncher;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
@@ -30,11 +30,11 @@ public class BatchApplication {
     }
 
     /**
-     * バッチを起動する。
+     * バッチを起動し、終了コードで JVM を終える。
      *
-     * @param args コマンドラインの引数
+     * @param args コマンドラインの引数（{@code [--spring.prop=value ...] <subcommand> [name=value ...]}）
      */
     public static void main(String[] args) {
-        SpringApplication.run(BatchApplication.class, args);
+        System.exit(BatchLauncher.run(BatchApplication.class, args));
     }
 }
