@@ -16,31 +16,53 @@
 
 package cherry.etude.app.common.businessdate;
 
+import cherry.bizcal.Bizcal;
 import cherry.bizcal.CalendarNotFoundException;
 import cherry.bizcal.definition.CalendarDefinition;
 import cherry.etude.app.common.bizcal.CalendarCatalog;
 import cherry.etude.app.common.validation.BusinessValidationException;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 業務日付の更新（画面・API で共有する）。業務チェックをしてから保存する。
+ * 業務日付の参照と更新（画面・API で共有する）。更新は業務チェックをしてから保存する。
  */
 public class BusinessDateService {
 
+    private final Bizcal bizcal;
     private final CalendarCatalog catalog;
     private final MyBatisBusinessDateStore store;
 
     /**
      * サービスを作る。
      *
+     * @param bizcal  業務カレンダー
      * @param catalog カレンダー定義
      * @param store   業務日付の保存先
      */
-    public BusinessDateService(CalendarCatalog catalog, MyBatisBusinessDateStore store) {
+    public BusinessDateService(Bizcal bizcal, CalendarCatalog catalog, MyBatisBusinessDateStore store) {
+        this.bizcal = bizcal;
         this.catalog = catalog;
         this.store = store;
+    }
+
+    /**
+     * 業務日付の状態を返す。
+     *
+     * @param calendar カレンダーの ID（{@code null} なら標準カレンダー）
+     * @return 業務日付の状態
+     * @throws CalendarNotFoundException カレンダーがない場合
+     */
+    public BusinessDateStatus status(@Nullable String calendar) {
+        String id = calendar == null ? catalog.defaultCalendar() : calendar;
+        LocalDate today = bizcal.today(id);
+        Optional<BusinessDateRecord> record = store.find(id);
+        return new BusinessDateStatus(id, today, bizcal.isWorkday(id, today), bizcal.yearMonth(id, today),
+                bizcal.year(id, today), catalog.isManaged(id),
+                record.map(BusinessDateRecord::updatedAt).orElse(null),
+                record.map(BusinessDateRecord::updatedBy).orElse(null));
     }
 
     /**

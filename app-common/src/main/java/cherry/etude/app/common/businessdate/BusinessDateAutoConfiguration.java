@@ -16,6 +16,7 @@
 
 package cherry.etude.app.common.businessdate;
 
+import cherry.bizcal.Bizcal;
 import cherry.etude.app.common.bizcal.BizcalAutoConfiguration;
 import cherry.etude.app.common.bizcal.CalendarCatalog;
 import java.time.Clock;
@@ -72,15 +73,17 @@ public class BusinessDateAutoConfiguration {
     }
 
     /**
-     * 業務日付の更新（画面・API で共有する）。
+     * 業務日付の参照と更新（画面・API で共有する）。
      *
+     * @param bizcal  業務カレンダー
      * @param catalog カレンダー定義
      * @param store   業務日付の保存先
      * @return サービス
      */
     @Bean
     @ConditionalOnMissingBean
-    public BusinessDateService businessDateService(CalendarCatalog catalog, MyBatisBusinessDateStore store) {
-        return new BusinessDateService(catalog, store);
+    public BusinessDateService businessDateService(Bizcal bizcal, CalendarCatalog catalog,
+            MyBatisBusinessDateStore store) {
+        return new BusinessDateService(bizcal, catalog, store);
     }
 }

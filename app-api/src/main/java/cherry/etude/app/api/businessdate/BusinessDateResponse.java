@@ -17,9 +17,11 @@
 package cherry.etude.app.api.businessdate;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import org.jspecify.annotations.Nullable;
 
 /**
- * 業務日付の応答。
+ * 業務日付の応答。{@link BusinessDateResponseMapper} が業務日付の状態から作る。
  *
  * @param calendarId   カレンダーの ID
  * @param businessDate 業務日付
@@ -27,7 +29,9 @@ import java.time.LocalDate;
  * @param yearMonth    業務年月（{@code yyyy-MM}）
  * @param year         業務年（年度）
  * @param managed      業務日付を DB で管理するカレンダーなら {@code true}
+ * @param updatedAt    業務日付の更新日時（DB に行がなければ {@code null}）
+ * @param updatedBy    業務日付の更新者（DB に行がなければ {@code null}）
  */
 public record BusinessDateResponse(String calendarId, LocalDate businessDate, boolean workday, String yearMonth,
-        int year, boolean managed) {
+        int year, boolean managed, @Nullable OffsetDateTime updatedAt, @Nullable String updatedBy) {
 }

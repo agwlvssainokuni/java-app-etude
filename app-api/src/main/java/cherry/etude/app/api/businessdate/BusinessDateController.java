@@ -16,13 +16,10 @@
 
 package cherry.etude.app.api.businessdate;
 
-import cherry.bizcal.Bizcal;
-import cherry.etude.app.common.bizcal.CalendarCatalog;
 import cherry.etude.app.common.businessdate.BusinessDateRecord;
 import cherry.etude.app.common.businessdate.BusinessDateService;
 import cherry.etude.app.common.validation.BusinessValidationException;
 import cherry.etude.app.common.web.FunctionId;
-import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -41,21 +38,18 @@ import org.springframework.web.bind.annotation.RestController;
 @FunctionId("api-business-date")
 public class BusinessDateController {
 
-    private final Bizcal bizcal;
-    private final CalendarCatalog catalog;
     private final BusinessDateService service;
+    private final BusinessDateResponseMapper mapper;
 
     /**
      * Controller を作る。
      *
-     * @param bizcal  業務カレンダー
-     * @param catalog カレンダー定義
-     * @param service 業務日付の更新
+     * @param service 業務日付の参照と更新
+     * @param mapper  応答への詰め替え
      */
-    public BusinessDateController(Bizcal bizcal, CalendarCatalog catalog, BusinessDateService service) {
-        this.bizcal = bizcal;
-        this.catalog = catalog;
+    public BusinessDateController(BusinessDateService service, BusinessDateResponseMapper mapper) {
         this.service = service;
+        this.mapper = mapper;
     }
 
     /**
@@ -67,7 +61,7 @@ public class BusinessDateController {
     @GetMapping
     @PreAuthorize("hasRole('USER')")
     public BusinessDateResponse get(@RequestParam(required = false) @Nullable String calendar) {
-        return response(calendar == null ? catalog.defaultCalendar() : calendar);
+        return mapper.toResponse(service.status(calendar));
     }
 
     /**
@@ -82,12 +76,6 @@ public class BusinessDateController {
     @PreAuthorize("hasRole('ADMIN')")
     public BusinessDateResponse update(@RequestBody UpdateBusinessDateRequest request, Authentication authentication) {
         BusinessDateRecord saved = service.update(request.calendar(), request.date(), "api/" + authentication.getName());
-        return response(saved.calendarId());
-    }
-
-    private BusinessDateResponse response(String id) {
-        LocalDate today = bizcal.today(id);
-        return new BusinessDateResponse(id, today, bizcal.isWorkday(id, today),
-                bizcal.yearMonth(id, today).toString(), bizcal.year(id, today).getValue(), catalog.isManaged(id));
+        return mapper.toResponse(service.status(saved.calendarId()));
     }
 }

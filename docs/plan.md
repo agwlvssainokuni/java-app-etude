@@ -230,6 +230,11 @@ CREATE TABLE business_date (
 - DB の読み書きは MyBatis（mybatis-spring-boot-starter）の XML マッパーで書く。Mapper のインタフェースと同じパッケージに同じ名前の XML を置く。
   - 各アプリの Mapper は `@Mapper` を付け、Spring Boot に自動で探させる（アプリのパッケージの下）。
   - app-common の Mapper（`BusinessDateMapper`）は `@MapperScan` を使わず、自動構成が MyBatis の設定に加える。`@MapperScan` を置くと、アプリの `@Mapper` が自動で探されなくなるため。
+- DTO と model の詰め替えは MapStruct で書く（使うモジュールは `etude.mapstruct-conventions` を当てる）。
+  - 生成した Mapper は Spring の Bean になり、コンストラクタで注入する。
+  - 写し先の項目に写し漏れがあればコンパイルエラーにする（`unmappedTargetPolicy=ERROR`）。型が違う項目は Mapper の default メソッドで変換する。
+  - 生成したコードは Error Prone（NullAway を含む）の検査から外す。
+  - 例：API の業務日付の応答（`BusinessDateResponse`）は、業務日付の状態（`BusinessDateStatus`）から `BusinessDateResponseMapper` で作る。
 - 表と初期データは Flyway で作る。マイグレーションは各アプリの起動時に実行する（Spring Boot の自動構成。止めるときは `spring.flyway.enabled=false`）。
 
 ## 7. コンテナ（podman / docker）

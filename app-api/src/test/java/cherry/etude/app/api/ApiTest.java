@@ -75,7 +75,16 @@ class ApiTest extends PostgresTestSupport {
                 .hasStatusOk()
                 .bodyJson().isLenientlyEqualTo("""
                         {"calendarId": "etude", "businessDate": "2026-12-18", "workday": true,
-                         "yearMonth": "2026-12", "year": 2026, "managed": true}
+                         "yearMonth": "2026-12", "year": 2026, "managed": true, "updatedBy": "test"}
+                        """);
+    }
+
+    @Test
+    void 業務日付を_DB_で管理しないカレンダーは更新日時と更新者が_null() {
+        assertThat(mvc.get().uri("/api/business-date?calendar=jp-standard").with(user()))
+                .hasStatusOk()
+                .bodyJson().isLenientlyEqualTo("""
+                        {"calendarId": "jp-standard", "managed": false, "updatedAt": null, "updatedBy": null}
                         """);
     }
 
@@ -96,7 +105,7 @@ class ApiTest extends PostgresTestSupport {
         assertThat(mvc.put().uri("/api/business-date").with(admin())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"date\": \"2027-01-04\"}"))
                 .hasStatusOk()
-                .bodyJson().isLenientlyEqualTo("{\"businessDate\": \"2027-01-04\"}");
+                .bodyJson().isLenientlyEqualTo("{\"businessDate\": \"2027-01-04\", \"updatedBy\": \"api/admin1\"}");
         assertThat(store.find("etude")).hasValueSatisfying(r -> assertThat(r.updatedBy()).isEqualTo("api/admin1"));
     }
 

@@ -17,6 +17,7 @@
 // APIのアプリ（WAR。実行可能 WAR としても、外部の Tomcat 11 へのデプロイ可能 WAR としても動く）。
 plugins {
     id("etude.war-conventions")
+    id("etude.mapstruct-conventions")
 }
 
 dependencies {
