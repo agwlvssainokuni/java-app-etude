@@ -15,7 +15,7 @@
  */
 
 /**
- * バッチの仕組み。サブコマンドを実行する。
+ * バッチの仕組み（java-cli-etude を真似て作り直したもの）。サブコマンドを実行する。
  */
 @NullMarked
 package cherry.etude.app.batch.core;

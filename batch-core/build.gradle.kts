@@ -23,4 +23,6 @@ plugins {
 dependencies {
     api(libs.spring.boot.starter)
     api(libs.file.space.manager)
+
+    testFixturesApi(libs.archunit.junit5)
 }

@@ -177,6 +177,11 @@ public class OrderImportController {
 - 中断（SIGTERM）の扱い、開始と終了のログ（秘密の値はマスク）も同じにする。
 - テストの道具（`CliTester` 相当）と ArchUnit のルールを testFixtures で配る。
 - まずは最小限を作り直し、必要な機能を少しずつ足す。
+- 作り直した範囲（java-cli-etude との違い）：
+  - 引数の型は 文字列・整数（int・long）・真偽値・日付・列挙型。制約は min・max・matches と `Argument#withConstraint`。秘密の値（`sensitive()`）と実行識別名（`runName()`）に対応する。
+  - 作らなかったもの：`CommandContext#fileSpaceManager()`（5章）、dry-run、リスト・10 進数・日時・文字コードの型。必要になったら足す。
+  - 設定の接頭辞は `app.batch.*`（中断を待つ上限 `app.batch.shutdown.grace-period`、既定 10 秒）。
+  - testFixtures：`BatchTester`（`CliTester` 相当）と `BatchArchRules`（実行の仕組みに依存しない・`ScopedValue.where` を呼ばない）。
 
 ### サブコマンド `business-date`（業務日付の参照・更新）
 
