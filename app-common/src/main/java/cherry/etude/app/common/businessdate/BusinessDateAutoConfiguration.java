@@ -17,20 +17,24 @@
 package cherry.etude.app.common.businessdate;
 
 import java.time.Clock;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.mybatis.spring.boot.autoconfigure.ConfigurationCustomizer;
+import org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
-import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * 業務日付の保存先の自動構成。DB（{@link JdbcClient}）があれば {@link JdbcBusinessDateStore} の Bean を作る。
+ * 業務日付の保存先の自動構成。MyBatis（{@link SqlSessionTemplate}）があれば {@link MyBatisBusinessDateStore} の Bean を作る。
+ *
+ * <p>{@link BusinessDateMapper} は {@code @MapperScan} で探さず、MyBatis の設定に直接加える。{@code @MapperScan} を置くと、
+ * 各アプリのパッケージの {@code @Mapper} を Spring Boot が自動で探さなくなるため。
  */
-@AutoConfiguration(after = JdbcClientAutoConfiguration.class)
-@ConditionalOnBean(JdbcClient.class)
+@AutoConfiguration(after = MybatisAutoConfiguration.class)
+@ConditionalOnBean(SqlSessionTemplate.class)
 public class BusinessDateAutoConfiguration {
 
     /** 自動構成を作る（Spring が呼ぶ）。 */
@@ -38,18 +42,29 @@ public class BusinessDateAutoConfiguration {
     }
 
     /**
+     * MyBatis の設定に {@link BusinessDateMapper} を加える（同じパッケージの XML も読み込まれる）。
+     *
+     * @return MyBatis の設定を変える処理
+     */
+    @Bean
+    public ConfigurationCustomizer businessDateMapperCustomizer() {
+        return configuration -> configuration.addMapper(BusinessDateMapper.class);
+    }
+
+    /**
      * 業務日付の保存先。更新者の既定値は、アプリ名（{@code spring.application.name}）。
      *
-     * @param jdbc        DB の窓口
+     * @param sqlSession  MyBatis の窓口（Spring のトランザクションに乗る）
      * @param clock       時計（なければシステムの時計）
      * @param environment 設定
      * @return 業務日付の保存先
      */
     @Bean
     @ConditionalOnMissingBean
-    public JdbcBusinessDateStore businessDateStore(JdbcClient jdbc,
+    public MyBatisBusinessDateStore businessDateStore(SqlSessionTemplate sqlSession,
             ObjectProvider<Clock> clock, Environment environment) {
-        return new JdbcBusinessDateStore(jdbc, clock.getIfAvailable(Clock::systemUTC),
+        return new MyBatisBusinessDateStore(sqlSession.getMapper(BusinessDateMapper.class),
+                clock.getIfAvailable(Clock::systemUTC),
                 environment.getProperty("spring.application.name", "unknown"));
     }
 }

@@ -3,6 +3,7 @@
 
 [versions]
 spring-boot = "4.2.1"
+mybatis-spring-boot = "4.1.0"
 errorprone-plugin = "5.2.0"
 spotless = "8.12.0"
 errorprone = "2.54.0"
@@ -24,6 +25,7 @@ spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-st
 spring-boot-starter-tomcat-runtime = { module = "org.springframework.boot:spring-boot-starter-tomcat-runtime" }
 spring-boot-starter-jdbc = { module = "org.springframework.boot:spring-boot-starter-jdbc" }
 spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
+mybatis-spring-boot-starter = { module = "org.mybatis.spring.boot:mybatis-spring-boot-starter", version.ref = "mybatis-spring-boot" }
 spring-boot-starter-security-oauth2-resource-server = { module = "org.springframework.boot:spring-boot-starter-security-oauth2-resource-server" }
 spring-boot-starter-security-oauth2-resource-server-test = { module = "org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test" }
 spring-boot-starter-security-saml2 = { module = "org.springframework.boot:spring-boot-starter-security-saml2" }

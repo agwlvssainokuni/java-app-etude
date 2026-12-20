@@ -31,7 +31,7 @@ import cherry.etude.app.batch.core.argument.ArgumentSpec;
 import cherry.etude.app.batch.core.argument.Arguments;
 import cherry.etude.app.common.bizcal.CalendarCatalog;
 import cherry.etude.app.common.businessdate.BusinessDateRecord;
-import cherry.etude.app.common.businessdate.JdbcBusinessDateStore;
+import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
 import java.io.PrintStream;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -62,7 +62,7 @@ public class BusinessDate implements BatchCommand {
 
     private final Bizcal bizcal;
     private final CalendarCatalog catalog;
-    private final JdbcBusinessDateStore store;
+    private final MyBatisBusinessDateStore store;
     private final Clock clock;
 
     /**
@@ -73,7 +73,7 @@ public class BusinessDate implements BatchCommand {
      * @param store   業務日付の保存先
      * @param clock   時計（実日付を求める）
      */
-    public BusinessDate(Bizcal bizcal, CalendarCatalog catalog, JdbcBusinessDateStore store, Clock clock) {
+    public BusinessDate(Bizcal bizcal, CalendarCatalog catalog, MyBatisBusinessDateStore store, Clock clock) {
         this.bizcal = bizcal;
         this.catalog = catalog;
         this.store = store;

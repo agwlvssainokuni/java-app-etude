@@ -19,7 +19,7 @@ package cherry.etude.app.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
-import cherry.etude.app.common.businessdate.JdbcBusinessDateStore;
+import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
 import cherry.etude.app.common.test.PostgresTestSupport;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +40,7 @@ class ApiTest extends PostgresTestSupport {
     MockMvcTester mvc;
 
     @Autowired
-    JdbcBusinessDateStore store;
+    MyBatisBusinessDateStore store;
 
     @BeforeEach
     void 業務日付を_2026_12_18_にしておく() {

@@ -22,7 +22,7 @@ import cherry.bizcal.spi.CalendarSource;
 import cherry.bizcal.yaml.YamlCalendarSource;
 import cherry.etude.app.common.businessdate.BusinessDateAutoConfiguration;
 import cherry.etude.app.common.businessdate.BusinessDateService;
-import cherry.etude.app.common.businessdate.JdbcBusinessDateStore;
+import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -134,8 +134,8 @@ public class BizcalAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnBean(JdbcBusinessDateStore.class)
-    public BusinessDateService businessDateService(CalendarCatalog catalog, JdbcBusinessDateStore store) {
+    @ConditionalOnBean(MyBatisBusinessDateStore.class)
+    public BusinessDateService businessDateService(CalendarCatalog catalog, MyBatisBusinessDateStore store) {
         return new BusinessDateService(catalog, store);
     }
 

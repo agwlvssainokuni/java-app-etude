@@ -27,10 +27,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(properties = "spring.application.name=app-common-test")
-class JdbcBusinessDateStoreTest extends PostgresTestSupport {
+class MyBatisBusinessDateStoreTest extends PostgresTestSupport {
 
     @Autowired
-    JdbcBusinessDateStore store;
+    MyBatisBusinessDateStore store;
 
     @Autowired
     Bizcal bizcal;

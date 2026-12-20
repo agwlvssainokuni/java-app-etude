@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 agwlvssainokuni
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cherry.etude.app.common.businessdate.BusinessDateMapper">
+
+    <!-- BusinessDateRecord は record なので、コンストラクタの引数の順に対応づける -->
+    <resultMap id="businessDateRecord" type="cherry.etude.app.common.businessdate.BusinessDateRecord">
+        <constructor>
+            <arg column="calendar_id" javaType="String"/>
+            <arg column="business_date" javaType="java.time.LocalDate"/>
+            <arg column="updated_at" javaType="java.time.OffsetDateTime"/>
+            <arg column="updated_by" javaType="String"/>
+        </constructor>
+    </resultMap>
+
+    <select id="find" resultMap="businessDateRecord">
+        SELECT calendar_id, business_date, updated_at, updated_by
+          FROM business_date
+         WHERE calendar_id = #{calendarId}
+    </select>
+
+    <insert id="upsert">
+        INSERT INTO business_date (calendar_id, business_date, updated_at, updated_by)
+        VALUES (#{calendarId}, #{businessDate}, #{updatedAt}, #{updatedBy})
+        ON CONFLICT (calendar_id) DO UPDATE
+           SET business_date = EXCLUDED.business_date,
+               updated_at = EXCLUDED.updated_at,
+               updated_by = EXCLUDED.updated_by
+    </insert>
+</mapper>

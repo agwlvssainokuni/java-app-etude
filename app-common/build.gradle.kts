@@ -32,8 +32,8 @@ dependencies {
     testImplementation(libs.spring.boot.starter.webmvc)
     testImplementation(libs.spring.boot.starter.webmvc.test)
 
-    // 業務日付の保存先（PostgreSQL）と、そのマイグレーション（Flyway。各アプリの起動時に実行する）
-    api(libs.spring.boot.starter.jdbc)
+    // 業務日付の保存先（PostgreSQL。MyBatis の XML マッパーで読み書きする）と、そのマイグレーション（Flyway。各アプリの起動時に実行する）
+    api(libs.mybatis.spring.boot.starter)
     implementation(libs.spring.boot.starter.flyway)
     runtimeOnly(libs.flyway.database.postgresql)
     runtimeOnly(libs.postgresql)

@@ -53,7 +53,7 @@ java-app-etude/
 - **app-common**
   - ファイル領域：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
   - 業務カレンダー：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
-  - 業務日付の保存先：`BusinessDateStore` の JDBC 実装。
+  - 業務日付の保存先：`BusinessDateStore` の MyBatis 実装。
   - DB：Flyway のマイグレーション。
   - 業務チェック：java-business-validator の違反を、画面や API の応答に変える共通の部品。
 - web / api / batch はどれも app-common に依存する。web と api は互いに依存しない。
@@ -225,8 +225,11 @@ CREATE TABLE business_date (
 );
 ```
 
-- `JdbcBusinessDateStore` は app-common に置き、web / api / batch で共有する。
+- `MyBatisBusinessDateStore` は app-common に置き、web / api / batch で共有する。
   - 読むたびに DB を参照する（手元に持たない）。ほかのアプリの更新がすぐに見える。
+- DB の読み書きは MyBatis（mybatis-spring-boot-starter）の XML マッパーで書く。Mapper のインタフェースと同じパッケージに同じ名前の XML を置く。
+  - 各アプリの Mapper は `@Mapper` を付け、Spring Boot に自動で探させる（アプリのパッケージの下）。
+  - app-common の Mapper（`BusinessDateMapper`）は `@MapperScan` を使わず、自動構成が MyBatis の設定に加える。`@MapperScan` を置くと、アプリの `@Mapper` が自動で探されなくなるため。
 - 表と初期データは Flyway で作る。マイグレーションは各アプリの起動時に実行する（Spring Boot の自動構成。止めるときは `spring.flyway.enabled=false`）。
 
 ## 7. コンテナ（podman / docker）
@@ -278,7 +281,7 @@ Gradle 標準の `pmd` プラグインで PMD 7（Java 25 対応の版）を使�
 |---|---|---|---|
 | 0 | 土台 | submodule ×3、settings・バージョンカタログ・`build-logic`（静的検査・PMD・メトリクスの設定を含む）、CI | 空のモジュールで `./gradlew build` が通る |
 | 1 | コンテナ | `compose.yaml`、DB の init、realm の JSON | `compose up` で両方が起動し、Keycloak に試験用のユーザーでログインできる |
-| 2 | app-common | Flyway、`JdbcBusinessDateStore`、Bizcal とファイル領域の自動構成、カレンダー定義の例 | Testcontainers（PostgreSQL）で store の試験が通る |
+| 2 | app-common | Flyway、`MyBatisBusinessDateStore`、Bizcal とファイル領域の自動構成、カレンダー定義の例 | Testcontainers（PostgreSQL）で store の試験が通る |
 | 3 | batch-core | java-cli-etude の仕組みの作り直し（最小限） | CliTester 相当の試験が通る |
 | 4 | app-batch | `business-date`、`business-calendar` | 引数の組み合わせと終了コードの試験が通り、実際の DB で参照と更新ができる |
 | 5 | app-api | Resource Server、業務日付の参照 API などの例、業務チェックのエラー応答（RFC 9457 Problem Details） | MockMvc の `jwt()` を使う試験が通り、実際の Keycloak のトークンで 200 / 401 / 403 になる |

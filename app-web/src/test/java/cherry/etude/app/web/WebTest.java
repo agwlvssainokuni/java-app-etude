@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static cherry.etude.app.web.SamlTestAuthentications.saml;
 
-import cherry.etude.app.common.businessdate.JdbcBusinessDateStore;
+import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
 import cherry.etude.app.common.test.PostgresTestSupport;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -47,7 +47,7 @@ class WebTest extends PostgresTestSupport {
     MockMvcTester mvc;
 
     @Autowired
-    JdbcBusinessDateStore store;
+    MyBatisBusinessDateStore store;
 
     @Value("${app.file-space.base-directory}")
     Path baseDir;

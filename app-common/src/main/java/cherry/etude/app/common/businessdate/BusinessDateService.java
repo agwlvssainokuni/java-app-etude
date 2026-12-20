@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 public class BusinessDateService {
 
     private final CalendarCatalog catalog;
-    private final JdbcBusinessDateStore store;
+    private final MyBatisBusinessDateStore store;
 
     /**
      * サービスを作る。
@@ -38,7 +38,7 @@ public class BusinessDateService {
      * @param catalog カレンダー定義
      * @param store   業務日付の保存先
      */
-    public BusinessDateService(CalendarCatalog catalog, JdbcBusinessDateStore store) {
+    public BusinessDateService(CalendarCatalog catalog, MyBatisBusinessDateStore store) {
         this.catalog = catalog;
         this.store = store;
     }
