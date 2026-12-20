@@ -22,6 +22,10 @@ plugins {
 dependencies {
     implementation(project(":app-common"))
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.security.oauth2.resource.server)
 
     testImplementation(testFixtures(project(":app-common")))
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.starter.security.oauth2.resource.server.test)
+    testImplementation(testFixtures(libs.file.space.manager))
 }

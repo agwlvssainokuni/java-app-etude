@@ -26,6 +26,11 @@ dependencies {
     api(libs.business.validator)
     api(libs.business.calendar)
 
+    // 画面・API の部品（機能IDの束縛など）。Spring MVC は画面・API のアプリが入れる（バッチには入れない）
+    compileOnly(libs.spring.boot.starter.webmvc)
+    testImplementation(libs.spring.boot.starter.webmvc)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+
     // 業務日付の保存先（PostgreSQL）と、そのマイグレーション（Flyway。各アプリの起動時に実行する）
     api(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.flyway)
@@ -38,5 +43,6 @@ dependencies {
     testFixturesApi(libs.spring.boot.testcontainers)
     testFixturesApi(libs.testcontainers.postgresql)
     testFixturesApi(libs.testcontainers.junit.jupiter)
+    testFixturesApi(libs.archunit.junit5)
     testImplementation(testFixtures(libs.file.space.manager))
 }

@@ -7,8 +7,20 @@ spring:
     url: jdbc:postgresql://localhost:15432/appdb
     username: app
     password: app
+  mvc:
+    problemdetails:
+      enabled: true   # Spring MVC の例外も Problem Details（RFC 9457）で返す
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak（compose/compose.yaml）の realm etude。公開鍵は初回の検証のときに取りに行く
+          issuer-uri: http://localhost:18180/realms/etude
+          audiences: etude-api
 
 app:
+  api:
+    client-id: etude-api   # アクセストークンの resource_access から API のロールを読むときのキー
   bizcal:
     definition-dir: config/bizcal
     default-calendar: etude

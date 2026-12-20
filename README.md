@@ -105,6 +105,31 @@ java -jar app-batch/build/libs/app-batch.jar business-calendar output=fy.txt    
 | `calendar` | カレンダーの ID（省略時は標準カレンダー） |
 | `output` | 書き出すファイル（機能ID領域 `app.file-space.spaces.business-calendar` からの相対パス） |
 
+## API
+
+```sh
+java -jar app-api/build/libs/app-api.war     # http://localhost:18081（リポジトリのルートで起動する）
+```
+
+Keycloak（realm `etude`）が発行したアクセストークン（`aud` に `etude-api`）を `Authorization: Bearer` で渡します。ロールは `realm_access.roles` と `resource_access.etude-api.roles` から読みます。
+
+| メソッド・パス | ロール | 内容 |
+|---|---|---|
+| `GET /api/business-date?calendar=` | `USER` | 業務日付と、その営業日・業務年月・業務年 |
+| `PUT /api/business-date` | `ADMIN` | 業務日付の更新（本文 `{"calendar": "...", "date": "yyyy-MM-dd"}`。`calendar` は省略可） |
+| `GET /api/business-calendar?year=&calendar=` | `USER` | 業務年 1 年分の営業日カレンダー（既定は今年度） |
+
+エラーは Problem Details（RFC 9457）で返します。業務チェックのエラーは 422 で、`violations` に違反（ルールの ID・項目・メッセージ）を入れます。
+
+```sh
+TOKEN=$(curl -s -d grant_type=password -d client_id=etude-api-tester -d client_secret=etude-api-tester-secret \
+             -d username=user1 -d password=password \
+             http://localhost:18180/realms/etude/protocol/openid-connect/token | jq -r .access_token)
+curl -H "Authorization: Bearer $TOKEN" http://localhost:18081/api/business-date
+```
+
+画面・API のハンドラには、機能ID（`@FunctionId`）をクラスかメソッドに付けます。ハンドラを呼ぶ間、仕組み（app-common の `FunctionIdHandlerAdapter`）が基盤の機能IDに束縛します。付け忘れたハンドラがあると起動に失敗します。
+
 ## 開発用のコンテナ（PostgreSQL・Keycloak）
 
 `compose/compose.yaml` を、docker compose と podman compose のどちらでも動かせます。
