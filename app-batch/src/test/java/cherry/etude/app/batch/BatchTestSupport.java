@@ -17,7 +17,7 @@
 package cherry.etude.app.batch;
 
 import cherry.etude.app.batch.core.testing.BatchTester;
-import cherry.etude.app.common.test.PostgresTestSupport;
+import cherry.etude.app.core.test.PostgresTestSupport;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
 

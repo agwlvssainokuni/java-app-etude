@@ -17,8 +17,8 @@
 package cherry.etude.app.common.businessdate;
 
 import cherry.bizcal.Bizcal;
-import cherry.etude.app.common.bizcal.BizcalAutoConfiguration;
-import cherry.etude.app.common.bizcal.CalendarCatalog;
+import cherry.etude.app.core.bizcal.BizcalAutoConfiguration;
+import cherry.etude.app.core.bizcal.CalendarCatalog;
 import java.time.Clock;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.boot.autoconfigure.ConfigurationCustomizer;

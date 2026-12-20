@@ -19,7 +19,7 @@ package cherry.etude.app.common.businessdate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.bizcal.Bizcal;
-import cherry.etude.app.common.test.PostgresTestSupport;
+import cherry.etude.app.core.test.PostgresTestSupport;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;

@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
-import cherry.etude.app.common.test.PostgresTestSupport;
+import cherry.etude.app.core.test.PostgresTestSupport;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

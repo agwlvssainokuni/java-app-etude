@@ -6,7 +6,7 @@ Spring Boot で、画面・API・バッチから成るアプリ一式の枠組�
 
 | モジュール | 内容 |
 |---|---|
-| `app-common` | 画面・API・バッチで共有する部品（ファイル領域・業務カレンダー・業務日付の保存先・DB） |
+| `app-common` | 画面・API・バッチで共有する部品。共通基盤（`cherry.etude.app.core`：機能ID・ファイル領域・業務カレンダー・業務チェック）と共通業務（`cherry.etude.app.common`：業務日付など） |
 | `batch-core` | バッチの仕組み（[java-cli-etude](https://github.com/agwlvssainokuni/java-cli-etude) を真似て作り直す） |
 | `app-batch` | バッチのアプリ（実行可能 JAR） |
 | `app-web` | 画面のアプリ（WAR。Keycloak と SAML 連携） |

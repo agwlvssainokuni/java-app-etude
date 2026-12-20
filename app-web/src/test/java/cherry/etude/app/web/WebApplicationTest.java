@@ -16,7 +16,7 @@
 
 package cherry.etude.app.web;
 
-import cherry.etude.app.common.test.PostgresTestSupport;
+import cherry.etude.app.core.test.PostgresTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;

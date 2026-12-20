@@ -29,7 +29,7 @@ public final class ArchitectureRules {
     /**
      * 基点のパッケージの直下のパッケージ（と、その下）どうしが、互いに参照し合わない（循環しない）こと。
      *
-     * <p>例：基点が {@code cherry.etude.app.common} なら、{@code bizcal} と {@code businessdate} が両方向に参照していると違反。
+     * <p>例：基点が {@code cherry.etude.app.web} なら、{@code top} と {@code files} が両方向に参照していると違反。
      * 基点のパッケージに直接置いたクラスは対象にしない。
      *
      * @param rootPackage 基点のパッケージ

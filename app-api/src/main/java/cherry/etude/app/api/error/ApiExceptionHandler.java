@@ -19,7 +19,7 @@ package cherry.etude.app.api.error;
 import cherry.bizcal.BizcalException;
 import cherry.bizcal.CalendarNotFoundException;
 import cherry.bizval.Violation;
-import cherry.etude.app.common.validation.BusinessValidationException;
+import cherry.etude.app.core.validation.BusinessValidationException;
 import cherry.filespace.InvalidSpacePathException;
 import cherry.filespace.SpaceAccessDeniedException;
 import cherry.filespace.SpaceException;

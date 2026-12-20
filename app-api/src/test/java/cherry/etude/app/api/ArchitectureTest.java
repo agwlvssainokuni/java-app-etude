@@ -16,10 +16,10 @@
 
 package cherry.etude.app.api;
 
-import cherry.etude.app.common.test.AppArchRules;
-import cherry.filespace.archunit.FileSpaceArchRules;
+import cherry.etude.app.core.test.AppArchRules;
 import cherry.etude.app.test.ArchitectureMetricsReport;
 import cherry.etude.app.test.ArchitectureRules;
+import cherry.filespace.archunit.FileSpaceArchRules;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;

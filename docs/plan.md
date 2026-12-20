@@ -50,12 +50,16 @@ java-app-etude/
 └── docs/
 ```
 
-- **app-common**
-  - ファイル領域：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
-  - 業務カレンダー：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
-  - 業務日付の保存先：`BusinessDateStore` の MyBatis 実装。
+- **app-common**：パッケージで「共通基盤」と「共通業務」に分ける。共通基盤は共通業務に依存しない（ArchUnit で検査する）。
+  - 共通基盤（`cherry.etude.app.core`）：業務に依存しない部品。
+    - `web`：機能ID（`@FunctionId`）の束縛。
+    - `filespace`：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
+    - `bizcal`：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
+    - `validation`：java-business-validator の違反を、画面や API の応答に変える共通の部品。
+    - 試験の部品（testFixtures の `cherry.etude.app.core.test`）：`PostgresTestSupport`、`AppArchRules`。
+  - 共通業務（`cherry.etude.app.common`）：画面・API・バッチで共有する業務の処理。機能ごとにパッケージを作る。
+    - `businessdate`：業務日付の参照と更新（`BusinessDateService`）、保存先（`BusinessDateStore` の MyBatis 実装）。
   - DB：Flyway のマイグレーション。
-  - 業務チェック：java-business-validator の違反を、画面や API の応答に変える共通の部品。
 - web / api / batch はどれも app-common に依存する。web と api は互いに依存しない。
 
 ## 3. 実行可能 WAR とデプロイ可能 WAR（web / api）

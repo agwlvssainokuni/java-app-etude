@@ -15,7 +15,7 @@
  */
 
 /**
- * 画面・API・バッチで共有する部品。
+ * 共通業務：画面・API・バッチで共有する業務の処理（業務日付など）。共通基盤（{@code cherry.etude.app.core}）の上に作る。
  */
 @NullMarked
 package cherry.etude.app.common;
