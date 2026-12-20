@@ -56,11 +56,32 @@ java-app-etude/
     - `filespace`：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
     - `bizcal`：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
     - `validation`：java-business-validator の違反を、画面や API の応答に変える共通の部品。
-    - 試験の部品（testFixtures の `cherry.etude.app.core.test`）：`PostgresTestSupport`、`AppArchRules`。
+    - 試験の部品（testFixtures の `cherry.etude.app.core.test`）：`PostgresTestSupport`、`AppArchRules`、`LayerArchRules`。
   - 共通業務（`cherry.etude.app.common`）：画面・API・バッチで共有する業務の処理。機能ごとにパッケージを作る。
     - `businessdate`：業務日付の参照と更新（`BusinessDateService`）、保存先（`BusinessDateStore` の MyBatis 実装）。
   - DB：Flyway のマイグレーション。
 - web / api / batch はどれも app-common に依存する。web と api は互いに依存しない。
+
+### 層分け
+
+機能ごとにパッケージを作り（package by feature）、その中を層で分ける。業務の処理は共通業務（`cherry.etude.app.common.<機能>`）に置いて画面・API・バッチで共有し、各アプリ（`cherry.etude.app.{web,api,batch}.<機能>`）には入口だけを置く。1 つのアプリだけで使う業務の処理は、そのアプリの機能のパッケージに同じ層分けで置いてよい。
+
+| 層 | 名前 | 置く場所 | すること | しないこと |
+|---|---|---|---|---|
+| 入口 | `…Controller`・BatchCommand・`…Request`/`…Response`・`…Converter`（MapStruct） | 各アプリ | 入力の受け取り、認可、DTO と model の詰め替え、Service の呼び出し | SQL、業務ルール |
+| Service | `…Service` | 共通業務（または各アプリ） | ユースケース、トランザクションの境界（`@Transactional`）、業務チェック | HTTP・画面・コマンドラインのこと |
+| model | record（`…Record`・`…Status` など）、業務チェックの規則（`…Rules`） | 共通業務 | 値と規則 | Spring・MyBatis への依存 |
+| データアクセス | MyBatis の `…Mapper`（＋同じ名前の XML）、保存先 `…Store` | 共通業務（または各アプリ） | DB の読み書き | 業務の判断 |
+
+- 依存は、入口 → Service → model と、Service → データアクセスの一方向。
+- リポジトリの interface は挟まない（MyBatis の Mapper のインタフェースが DB との境目）。MyBatis は model に直接写し、表と model がずれたら行の record を別に作る。
+- DTO と model の詰め替えは入口の層だけでする（MapStruct の `…Converter`）。
+- ArchUnit で守る（`LayerArchRules`。app-common と各アプリの ArchitectureTest で検査する）：
+  - 入口（Controller・BatchCommand）は MyBatis の Mapper と保存先を直接使わない。
+  - `@Transactional` は `…Service` だけに付ける。
+  - MapStruct の `@Mapper` の名前は `…Converter`。
+  - 共通業務の model（record）は Spring と MyBatis に依存しない。
+  - 共通基盤は共通業務に依存しない。直下のパッケージどうしは循環しない。
 
 ## 3. 実行可能 WAR とデプロイ可能 WAR（web / api）
 
@@ -306,6 +327,6 @@ batch は web と API に依存しないので、早い段階で通しの動作�
 - マイグレーションは各アプリの起動時に実行する。
 - `BusinessDateStore` の更新者（`updated_by`）の既定値はアプリ名（`spring.application.name`）。バッチは自分の名前を渡して保存する。
 - `Bizcal` が答えない事柄（managed 方式か、休日の名前）は、同じ定義の供給元を読む `CalendarCatalog` が答える。
-- 画面・API の業務日付の更新は、app-common の `BusinessDateService` で共有する（業務チェックを含む）。バッチは指定の形が違うので、自分の業務チェックを持つ。
+- 業務日付の参照と更新は、app-common の `BusinessDateService` で画面・API・バッチが共有する（業務チェックを含む）。バッチは指定の形（action・offset・unit）が違うので、その確認は自分の業務チェックで先にする。
 - OpenSAML は Maven Central になく、Shibboleth のリポジトリから取る（`settings.gradle.kts` で OpenSAML とその依存だけに限る）。
 - 画面の AuthnRequest は、Keycloak のメタデータに従って POST binding で送る（SP が署名する）。

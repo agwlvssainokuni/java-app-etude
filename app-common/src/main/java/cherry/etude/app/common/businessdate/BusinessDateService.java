@@ -25,9 +25,12 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 業務日付の参照と更新（画面・API で共有する）。更新は業務チェックをしてから保存する。
+ * 業務日付の参照と更新（画面・API・バッチで共有する）。更新は業務チェックをしてから保存する。
+ *
+ * <p>メソッドがトランザクションの境界（参照は読み取り専用）。
  */
 public class BusinessDateService {
 
@@ -55,6 +58,7 @@ public class BusinessDateService {
      * @return 業務日付の状態
      * @throws CalendarNotFoundException カレンダーがない場合
      */
+    @Transactional(readOnly = true)
     public BusinessDateStatus status(@Nullable String calendar) {
         String id = calendar == null ? catalog.defaultCalendar() : calendar;
         LocalDate today = bizcal.today(id);
@@ -63,6 +67,17 @@ public class BusinessDateService {
                 bizcal.year(id, today), catalog.isManaged(id),
                 record.map(BusinessDateRecord::updatedAt).orElse(null),
                 record.map(BusinessDateRecord::updatedBy).orElse(null));
+    }
+
+    /**
+     * 保存している業務日付の行を返す（業務カレンダーで求めない。managed 方式で、まだ行がない場合は空）。
+     *
+     * @param calendarId カレンダーの ID
+     * @return 保存している行。なければ空
+     */
+    @Transactional(readOnly = true)
+    public Optional<BusinessDateRecord> find(String calendarId) {
+        return store.find(calendarId);
     }
 
     /**
@@ -78,6 +93,7 @@ public class BusinessDateService {
      * @throws BusinessValidationException 業務チェックのエラーがある場合
      * @throws CalendarNotFoundException   カレンダーがない場合
      */
+    @Transactional
     public BusinessDateRecord update(@Nullable String calendar, @Nullable LocalDate date, String updatedBy) {
         String id = calendar == null ? catalog.defaultCalendar() : calendar;
         CalendarDefinition definition = catalog.calendar(id);

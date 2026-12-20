@@ -17,9 +17,10 @@
 package cherry.etude.app.batch;
 
 import cherry.etude.app.batch.core.archunit.BatchArchRules;
-import cherry.filespace.archunit.FileSpaceArchRules;
+import cherry.etude.app.core.test.LayerArchRules;
 import cherry.etude.app.test.ArchitectureMetricsReport;
 import cherry.etude.app.test.ArchitectureRules;
+import cherry.filespace.archunit.FileSpaceArchRules;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -52,6 +53,21 @@ class ArchitectureTest {
     @Test
     void パッケージが循環しない() {
         ArchitectureRules.packagesFreeOfCycles("cherry.etude.app.batch").check(classes);
+    }
+
+    @Test
+    void 入口は_Service_を通してデータを扱う() {
+        LayerArchRules.ENTRY_POINTS_USE_SERVICES.check(classes);
+    }
+
+    @Test
+    void トランザクションの境界は_Service() {
+        LayerArchRules.TRANSACTIONAL_ONLY_ON_SERVICES.check(classes);
+    }
+
+    @Test
+    void MapStruct_の詰め替えは_Converter() {
+        LayerArchRules.CONVERTERS_ARE_NAMED_CONVERTER.check(classes);
     }
 
     @Test

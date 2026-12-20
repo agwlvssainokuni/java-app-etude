@@ -18,6 +18,7 @@ package cherry.etude.app;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import cherry.etude.app.core.test.LayerArchRules;
 import cherry.etude.app.test.ArchitectureMetricsReport;
 import cherry.etude.app.test.ArchitectureRules;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -48,6 +49,26 @@ class ArchitectureTest {
     @Test
     void 共通業務のパッケージが循環しない() {
         ArchitectureRules.packagesFreeOfCycles("cherry.etude.app.common").check(classes);
+    }
+
+    @Test
+    void 入口は_Service_を通してデータを扱う() {
+        LayerArchRules.ENTRY_POINTS_USE_SERVICES.check(classes);
+    }
+
+    @Test
+    void トランザクションの境界は_Service() {
+        LayerArchRules.TRANSACTIONAL_ONLY_ON_SERVICES.check(classes);
+    }
+
+    @Test
+    void MapStruct_の詰め替えは_Converter() {
+        LayerArchRules.CONVERTERS_ARE_NAMED_CONVERTER.check(classes);
+    }
+
+    @Test
+    void 共通業務の_model_は_Spring_と_MyBatis_に依存しない() {
+        LayerArchRules.MODELS_ARE_PLAIN.check(classes);
     }
 
     @Test

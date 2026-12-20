@@ -29,15 +29,16 @@ import cherry.etude.app.batch.core.CommandContext;
 import cherry.etude.app.batch.core.ExitStatus;
 import cherry.etude.app.batch.core.argument.ArgumentSpec;
 import cherry.etude.app.batch.core.argument.Arguments;
-import cherry.etude.app.common.businessdate.BusinessDateRecord;
-import cherry.etude.app.common.businessdate.MyBatisBusinessDateStore;
+import cherry.etude.app.common.businessdate.BusinessDateService;
+import cherry.etude.app.common.businessdate.BusinessDateStatus;
 import cherry.etude.app.core.bizcal.CalendarCatalog;
+import cherry.etude.app.core.validation.BusinessValidationException;
 import java.io.PrintStream;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
@@ -62,21 +63,21 @@ public class BusinessDate implements BatchCommand {
 
     private final Bizcal bizcal;
     private final CalendarCatalog catalog;
-    private final MyBatisBusinessDateStore store;
+    private final BusinessDateService service;
     private final Clock clock;
 
     /**
      * コマンドを作る。
      *
-     * @param bizcal  業務カレンダー
+     * @param bizcal  業務カレンダー（新しい業務日付を営業日で求める）
      * @param catalog カレンダー定義
-     * @param store   業務日付の保存先
+     * @param service 業務日付の参照と更新
      * @param clock   時計（実日付を求める）
      */
-    public BusinessDate(Bizcal bizcal, CalendarCatalog catalog, MyBatisBusinessDateStore store, Clock clock) {
+    public BusinessDate(Bizcal bizcal, CalendarCatalog catalog, BusinessDateService service, Clock clock) {
         this.bizcal = bizcal;
         this.catalog = catalog;
-        this.store = store;
+        this.service = service;
         this.clock = clock;
     }
 
@@ -119,16 +120,16 @@ public class BusinessDate implements BatchCommand {
 
     private ExitStatus show(CalendarDefinition calendar) {
         PrintStream out = System.out;
-        String id = calendar.id();
-        boolean managed = catalog.isManaged(id);
-        LocalDate today = bizcal.today(id);
-        out.println("カレンダー: " + id + (managed ? "（業務日付は DB で管理）" : "（業務日付は時計で決まる）"));
-        out.println("業務日付: " + withWeekday(today) + (bizcal.isWorkday(id, today) ? " 営業日" : " 休業日"));
-        out.println("業務年月: " + bizcal.yearMonth(id, today) + "  業務年: " + bizcal.year(id, today) + " 年度");
-        if (managed) {
-            store.find(id).ifPresent(r -> out.println("最終更新: "
-                    + r.updatedAt().atZoneSameInstant(calendar.timezone()).toOffsetDateTime().truncatedTo(ChronoUnit.SECONDS)
-                    + "（" + r.updatedBy() + "）"));
+        BusinessDateStatus status = service.status(calendar.id());
+        out.println("カレンダー: " + status.calendarId()
+                + (status.managed() ? "（業務日付は DB で管理）" : "（業務日付は時計で決まる）"));
+        out.println("業務日付: " + withWeekday(status.businessDate()) + (status.workday() ? " 営業日" : " 休業日"));
+        out.println("業務年月: " + status.yearMonth() + "  業務年: " + status.year() + " 年度");
+        OffsetDateTime updatedAt = status.updatedAt();
+        if (status.managed() && updatedAt != null) {
+            out.println("最終更新: "
+                    + updatedAt.atZoneSameInstant(calendar.timezone()).toOffsetDateTime().truncatedTo(ChronoUnit.SECONDS)
+                    + "（" + status.updatedBy() + "）");
         }
         return ExitStatus.NORMAL;
     }
@@ -146,10 +147,14 @@ public class BusinessDate implements BatchCommand {
                 return ExitStatus.ERROR;
             }
         }
-        Optional<BusinessDateRecord> before = store.find(id);
-        store.save(id, newDate, updatedBy);
-        System.out.println("業務日付を更新しました: " + id + " "
-                + before.map(r -> withWeekday(r.businessDate())).orElse("（なし）") + " → " + withWeekday(newDate));
+        String before = service.find(id).map(r -> withWeekday(r.businessDate())).orElse("（なし）");
+        try {
+            service.update(id, newDate, updatedBy);
+        } catch (BusinessValidationException e) {
+            e.violations().stream().filter(Violation::isError).forEach(v -> System.err.println(v.message()));
+            return ExitStatus.ERROR;
+        }
+        System.out.println("業務日付を更新しました: " + id + " " + before + " → " + withWeekday(newDate));
         return ExitStatus.NORMAL;
     }
 }
