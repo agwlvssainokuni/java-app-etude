@@ -1,0 +1,37 @@
+# 依存とプラグインの版（バージョンカタログ）。ルートのビルドと build-logic で共有する。
+# 版のない依存は、Spring Boot の BOM か複合ビルド（vendor/ の submodule）が版を決める。
+
+[versions]
+spring-boot = "4.2.1"
+errorprone-plugin = "5.2.0"
+spotless = "8.12.0"
+errorprone = "2.54.0"
+nullaway = "0.14.4"
+jspecify = "1.0.1"
+archunit = "1.5.1"
+jacoco = "0.8.16"
+pmd = "7.30.0"
+
+[libraries]
+# build-logic（convention plugin）のクラスパスに載せる Gradle のプラグイン
+spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
+errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
+spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
+
+# Spring Boot（版は BOM が決める）
+spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-tomcat = { module = "org.springframework.boot:spring-boot-starter-tomcat" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+# 部品のライブラリ（vendor/ の submodule を複合ビルドで取り込む）
+file-space-manager = { module = "cherry.filespace:java-file-space-manager" }
+business-validator = { module = "cherry:business-validator" }
+business-validator-assertj = { module = "cherry:business-validator-assertj" }
+business-calendar = { module = "cherry:business-calendar" }
+
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }

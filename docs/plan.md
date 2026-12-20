@@ -244,13 +244,13 @@ CREATE TABLE business_date (
 
 Gradle 標準の `pmd` プラグインで PMD 7（Java 25 対応の版）を使い、複雑性に関するルールだけを入れた独自のルールセット（`config/pmd/complexity.xml`）を当てる。対象は本体（main）のコード。
 
-| ルール | 単位 | 上限（初期値） | 見るもの |
+| ルール | 単位 | 報告する値（初期値。この値以上で失敗） | 見るもの |
 |---|---|---|---|
 | `CognitiveComplexity` | メソッド | 15 | 読み解きにくさ（入れ子の深さを重く数える） |
 | `CyclomaticComplexity` | メソッド | 10 | 分岐の数（試験の経路数の目安） |
 | `NPathComplexity` | メソッド | 200 | 実行経路の組み合わせの数 |
 | `NcssCount` | メソッド／クラス | 60／1500 | 文の数（長すぎるメソッド・クラス） |
-| `ExcessiveParameterList` | メソッド | 7 | 引数の多さ |
+| `ExcessiveParameterList` | メソッド | 8 | 引数の多さ |
 | `CouplingBetweenObjects` | クラス | 20 | 依存する型の数（結合度） |
 | `GodClass` | クラス | （PMD の既定） | 大きく、凝集度が低く、他のデータを多く使うクラス |
 

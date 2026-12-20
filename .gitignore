@@ -1,0 +1,6 @@
+.gradle/
+build/
+.kotlin/
+
+# IntelliJ IDEA のプロジェクトの設定（各自の環境のもの）
+.idea/

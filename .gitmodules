@@ -1,0 +1,9 @@
+[submodule "vendor/java-file-space-manager"]
+	path = vendor/java-file-space-manager
+	url = https://github.com/agwlvssainokuni/java-file-space-manager.git
+[submodule "vendor/java-business-validator"]
+	path = vendor/java-business-validator
+	url = https://github.com/agwlvssainokuni/java-business-validator.git
+[submodule "vendor/java-business-calendar"]
+	path = vendor/java-business-calendar
+	url = https://github.com/agwlvssainokuni/java-business-calendar.git
