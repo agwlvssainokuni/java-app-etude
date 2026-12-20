@@ -18,15 +18,19 @@ package cherry.etude.app.batch;
 
 import cherry.etude.app.batch.core.archunit.BatchArchRules;
 import cherry.filespace.archunit.FileSpaceArchRules;
+import cherry.etude.app.test.ArchitectureMetricsReport;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import java.io.IOException;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
 
     final JavaClasses classes = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_JARS) // ほかのモジュール（jar）を含めない
             .importPackages("cherry.etude.app.batch");
 
     @Test
@@ -42,5 +46,11 @@ class ArchitectureTest {
     @Test
     void 機能IDを自分で束縛しない() {
         BatchArchRules.NO_SCOPED_VALUE_BINDING.check(classes);
+    }
+
+    @Test
+    void メトリクスを書き出す() throws IOException {
+        ArchitectureMetricsReport.write("app-batch", "cherry.etude.app.batch", classes,
+                Path.of("build/reports/metrics/architecture.md"));
     }
 }

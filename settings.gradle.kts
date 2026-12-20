@@ -44,6 +44,7 @@ include(
     "app-batch",    // バッチのアプリ（実行可能 JAR）
     "app-web",      // 画面（WAR。SAML ログイン）
     "app-api",      // API（WAR。OAuth2 Resource Server）
+    "test-support", // 試験だけで使う道具（アーキテクチャのメトリクスの書き出し）
 )
 
 // 部品のライブラリを git submodule（vendor/）に置き、複合ビルドで取り込む。

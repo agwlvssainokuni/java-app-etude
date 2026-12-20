@@ -20,6 +20,7 @@ plugins {
 }
 
 dependencies {
+    testImplementation(project(":test-support"))
     implementation(project(":app-common"))
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.thymeleaf)

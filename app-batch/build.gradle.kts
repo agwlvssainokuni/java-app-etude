@@ -20,6 +20,7 @@ plugins {
 }
 
 dependencies {
+    testImplementation(project(":test-support"))
     implementation(project(":app-common"))
     implementation(project(":batch-core"))
 

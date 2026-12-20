@@ -17,9 +17,12 @@
 package cherry.etude.app.batch.core;
 
 import cherry.etude.app.batch.core.archunit.BatchArchRules;
+import cherry.etude.app.test.ArchitectureMetricsReport;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import java.io.IOException;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
@@ -37,5 +40,16 @@ class ArchitectureTest {
     @Test
     void アプリは機能IDを束縛しない() {
         BatchArchRules.NO_SCOPED_VALUE_BINDING.check(sample);
+    }
+
+    @Test
+    void メトリクスを書き出す() throws IOException {
+        JavaClasses main = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_JARS)
+                .withImportOption(location -> !location.contains("/testFixtures/"))
+                .importPackages("cherry.etude.app.batch.core");
+        ArchitectureMetricsReport.write("batch-core", "cherry.etude.app.batch.core", main,
+                Path.of("build/reports/metrics/architecture.md"));
     }
 }

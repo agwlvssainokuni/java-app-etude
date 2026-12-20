@@ -266,7 +266,7 @@ Gradle 標準の `pmd` プラグインで PMD 7（Java 25 対応の版）を使�
 ### 数値の記録（ビルドは失敗させない）
 
 - **メソッド・クラスごとの循環的複雑度**：JaCoCo の報告に含まれる `COMPLEXITY` のカウンタ（追加の道具は要らない）。
-- **パッケージ間の依存のメトリクス**：ArchUnit の `ArchitectureMetrics` で、各モジュールのパッケージについて求めて `build/reports/metrics/` に書き出す。
+- **パッケージ間の依存のメトリクス**：ArchUnit の `ArchitectureMetrics` で、各モジュールのパッケージについて求めて `build/reports/metrics/architecture.md` に書き出す（書き出しの道具は Spring に依存しない `test-support` モジュールに置く）。
   - Robert C. Martin のメトリクス（Ca・Ce・不安定度 I・抽象度 A・主系列からの距離 D）
   - Lakos のメトリクス（CCD・ACD など）
   - 可視性のメトリクス

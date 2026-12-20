@@ -25,4 +25,6 @@ dependencies {
     api(libs.file.space.manager)
 
     testFixturesApi(libs.archunit.junit5)
+
+    testImplementation(project(":test-support"))
 }

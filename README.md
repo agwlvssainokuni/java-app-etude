@@ -11,6 +11,7 @@ Spring Boot で、画面・API・バッチから成るアプリ一式の枠組�
 | `app-batch` | バッチのアプリ（実行可能 JAR） |
 | `app-web` | 画面のアプリ（WAR。Keycloak と SAML 連携） |
 | `app-api` | API のアプリ（WAR。Keycloak の OIDC アクセストークンで認可） |
+| `test-support` | 試験だけで使う道具（アーキテクチャのメトリクスの書き出し） |
 | `build-logic` | 共通のビルド設定（convention plugin） |
 
 部品のライブラリは git submodule（`vendor/`）に置き、Gradle の複合ビルド（`includeBuild`）で取り込みます。
@@ -40,6 +41,7 @@ git submodule update --init
 - Spotless：ライセンスヘッダの確認（付けるときは `./gradlew spotlessApply`）
 - PMD：複雑性の上限（`config/pmd/complexity.xml`）。報告は `*/build/reports/pmd/`
 - JaCoCo：カバレッジと循環的複雑度の報告（`*/build/reports/jacoco/`）。下限は設けない
+- ArchUnit：依存の規則（ファイル API を直接使わない、ハンドラに機能IDがある、など）の検査と、パッケージ間の依存のメトリクスの報告（`*/build/reports/metrics/architecture.md`）
 
 DB を使う試験は、Testcontainers で PostgreSQL のコンテナを起動します。Docker が見つからなければ、その試験は飛ばされます（失敗にはなりません）。
 colima のように Docker の socket が既定の場所（`/var/run/docker.sock`）にない環境では、環境変数を設定します。

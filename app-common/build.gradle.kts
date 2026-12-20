@@ -21,6 +21,7 @@ plugins {
 }
 
 dependencies {
+    testImplementation(project(":test-support"))
     api(libs.spring.boot.starter)
     api(libs.file.space.manager)
     api(libs.business.validator)

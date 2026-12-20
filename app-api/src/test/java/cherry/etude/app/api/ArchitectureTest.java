@@ -18,15 +18,19 @@ package cherry.etude.app.api;
 
 import cherry.etude.app.common.test.AppArchRules;
 import cherry.filespace.archunit.FileSpaceArchRules;
+import cherry.etude.app.test.ArchitectureMetricsReport;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import java.io.IOException;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
 
     final JavaClasses classes = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_JARS) // ほかのモジュール（jar）を含めない
             .importPackages("cherry.etude.app.api");
 
     @Test
@@ -42,5 +46,11 @@ class ArchitectureTest {
     @Test
     void ファイル_API_を直接使わない() {
         FileSpaceArchRules.NO_DIRECT_FILE_ACCESS.check(classes);
+    }
+
+    @Test
+    void メトリクスを書き出す() throws IOException {
+        ArchitectureMetricsReport.write("app-api", "cherry.etude.app.api", classes,
+                Path.of("build/reports/metrics/architecture.md"));
     }
 }
