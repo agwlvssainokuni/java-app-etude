@@ -40,3 +40,49 @@ git submodule update --init
 - Spotless：ライセンスヘッダの確認（付けるときは `./gradlew spotlessApply`）
 - PMD：複雑性の上限（`config/pmd/complexity.xml`）。報告は `*/build/reports/pmd/`
 - JaCoCo：カバレッジと循環的複雑度の報告（`*/build/reports/jacoco/`）。下限は設けない
+
+## 開発用のコンテナ（PostgreSQL・Keycloak）
+
+`compose/compose.yaml` を、docker compose と podman compose のどちらでも動かせます。
+
+```sh
+docker compose -f compose/compose.yaml up -d     # podman なら podman compose -f compose/compose.yaml up -d
+docker compose -f compose/compose.yaml down      # 止める（データは volume に残る）
+docker compose -f compose/compose.yaml down -v   # データも消す（次の起動で DB と realm を作り直す）
+```
+
+ポートは、ほかのプロジェクトとぶつかりにくい値にしています。
+
+| 対象 | URL・接続先 | 変える環境変数 |
+|---|---|---|
+| PostgreSQL | `localhost:15432`（DB `appdb`、利用者 `app` / `app`） | `ETUDE_PG_PORT` |
+| Keycloak | `http://localhost:18180`（管理コンソールは `admin` / `admin`） | `ETUDE_KC_PORT` |
+| 画面（app-web） | `http://localhost:18080`（SAML の設定がこの URL を前提にする） | — |
+| API（app-api） | `http://localhost:18081` | — |
+
+Keycloak の realm `etude` は、初回の起動で `compose/keycloak/etude-realm.json` から取り込みます（すでにあれば取り込みません）。
+パスワードと鍵はすべて開発用の値です。
+
+| 種類 | 名前 | 内容 |
+|---|---|---|
+| ロール | `USER`・`ADMIN` | realm のロール |
+| 利用者 | `user1` / `password` | `USER` |
+| 利用者 | `admin1` / `password` | `USER`・`ADMIN` |
+| SAML クライアント | `http://localhost:18080/saml2/service-provider-metadata/keycloak` | 画面の SP。ロールは属性 `Role` で渡す。SP の署名鍵は `config/saml/sp-signing.{key,crt}` |
+| OIDC クライアント | `etude-api` | API。アクセストークンの `aud` |
+| OIDC クライアント | `etude-api-tester` / `etude-api-tester-secret` | API の動作確認用。client credentials（ロール `USER`）と password grant でトークンを取れる |
+
+```sh
+# API の動作確認用のトークンを取る
+curl -s -d grant_type=password -d client_id=etude-api-tester -d client_secret=etude-api-tester-secret \
+     -d username=user1 -d password=password \
+     http://localhost:18180/realms/etude/protocol/openid-connect/token
+```
+
+realm を管理コンソールで変えたあと、定義のファイルに戻すには、コンテナの中で書き出します。
+
+```sh
+docker compose -f compose/compose.yaml exec keycloak \
+    /opt/keycloak/bin/kc.sh export --realm etude --users realm_file --dir /tmp/export
+docker compose -f compose/compose.yaml cp keycloak:/tmp/export/etude-realm.json compose/keycloak/etude-realm.json
+```

@@ -1,0 +1,157 @@
+{
+  "realm": "etude",
+  "enabled": true,
+  "displayName": "java-app-etude（開発用）",
+  "sslRequired": "external",
+  "roles": {
+    "realm": [
+      {
+        "name": "USER",
+        "description": "利用者"
+      },
+      {
+        "name": "ADMIN",
+        "description": "管理者"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "user1",
+      "enabled": true,
+      "email": "user1@example.com",
+      "emailVerified": true,
+      "firstName": "一郎",
+      "lastName": "利用",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "USER"
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@example.com",
+      "emailVerified": true,
+      "firstName": "花子",
+      "lastName": "管理",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "USER",
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "service-account-etude-api-tester",
+      "enabled": true,
+      "serviceAccountClientId": "etude-api-tester",
+      "realmRoles": [
+        "USER"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "http://localhost:18080/saml2/service-provider-metadata/keycloak",
+      "name": "etude-web",
+      "description": "画面（app-web）の SAML の SP",
+      "protocol": "saml",
+      "enabled": true,
+      "frontchannelLogout": true,
+      "rootUrl": "http://localhost:18080",
+      "redirectUris": [
+        "http://localhost:18080/*"
+      ],
+      "attributes": {
+        "saml.authnstatement": "true",
+        "saml.server.signature": "true",
+        "saml.assertion.signature": "true",
+        "saml.signature.algorithm": "RSA_SHA256",
+        "saml_signature_canonicalization_method": "http://www.w3.org/2001/10/xml-exc-c14n#",
+        "saml.client.signature": "true",
+        "saml.signing.certificate": "MIID4jCCAkoCCQDas/42N/eq0zANBgkqhkiG9w0BAQsFADAzMTEwLwYDVQQDDChqYXZhLWFwcC1ldHVkZSB3ZWIgU1AgKGRldmVsb3BtZW50IG9ubHkpMB4XDTI2MTIyMDEwNTEwN1oXDTM2MTIxNzEwNTEwN1owMzExMC8GA1UEAwwoamF2YS1hcHAtZXR1ZGUgd2ViIFNQIChkZXZlbG9wbWVudCBvbmx5KTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGBANNhg68Z5CFyoUTOWaLOXXMSo7iYwfp4aRIyX+RxKbhtyhEf0Sv5qrjq1UBieE3Td00JeDDkGNCcfizvKcIIFeJQajcBgpehHcLBSHGhWry2Y5UdpyTkqLnptUgfGiB7BtNXk1QZ1du5J+HWWSXaUjw5c5tyzkU75pTKYD/TGvLH/bizxo1eR0iG7fAHSWxobcvf8xwyZvcMi4QISO+NXHs4c73q0sxRVHpp4EeVYCc/0A/QR2pBcPW+YnXbZiz44jzTVfH/IMSKsDsBtEPfYyXVYxKe8he26SNz5gAmeJ8NRXAihqdBPcaAQQdT2DqXPBhuWK4TJn7GGMaUDShEVruOl28wHgis13Vl9Lvev/2AD5YOvZ3KvUPvSID/yIBepKqGEz+FZHd7IcM7+T9gg5w4Pmw6sovBb8r2rsSmjCCpIE5fG2vNXfmwtkUMl8iPcQhWdJfsOExl1GbHpOMOO5qC6glElSTomxF0Ijv0cTzw68dCvQZwx5DLPCkGq/FvcwIDAQABMA0GCSqGSIb3DQEBCwUAA4IBgQAFGKdRx4Uvm/0+0UC8F8+J3JVohmGYlpG6QkWXG8crzQ1VV7rqErIIc/wUyepG43ygtXSzuM/B7vvEEeyrw8EOjyL5ykXAAF1P6RGC2h16/ztM41jMoij1nkGhI+axdeIdrax6vSqTWss5prFlNeUVM0HxD5QseR/N3UCml+tFTH1J1DHCzE/Jdy7H6Jlr6BpW7O+kCA+ADCwf/Nzq0c9vTf0VeYKKBD+pxbSIyUzPzGfhC0o3PCigA9/dN6UxB1weVLHmyettRk5X1miEVvUy7EQ4heio+Mf0zKjaw6BrpnjNls2YN1thfT9DrAVA8uZH2z/jPnzQZiGshwUH6KdZIJ0tawlY3cco1WIE7JDditYL+v2uo3NG9aiOSfbOYrf4BD7oz1ajfAKzcy0IQ7kSXUWJT6gElC8F0NGwAorabiooi1z1BHh89X9/wmVJZKxk6kXGDYWAC+EQh02ZPLdE1LirKwQuGCLNHWZ8G/6ZddvIFT2v1ei+DgKZOW20Y4w=",
+        "saml.force.post.binding": "true",
+        "saml_force_name_id_format": "true",
+        "saml_name_id_format": "username",
+        "saml_assertion_consumer_url_post": "http://localhost:18080/login/saml2/sso/keycloak",
+        "saml_single_logout_service_url_post": "http://localhost:18080/logout/saml2/slo",
+        "saml_single_logout_service_url_redirect": "http://localhost:18080/logout/saml2/slo"
+      },
+      "protocolMappers": [
+        {
+          "name": "roles",
+          "protocol": "saml",
+          "protocolMapper": "saml-role-list-mapper",
+          "config": {
+            "single": "true",
+            "attribute.name": "Role",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "Role"
+          }
+        },
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": {
+            "user.attribute": "email",
+            "attribute.name": "email",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "email"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "etude-api",
+      "name": "etude-api",
+      "description": "API（app-api）。アクセストークンの aud",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "etude-api-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "implicitFlowEnabled": false
+    },
+    {
+      "clientId": "etude-api-tester",
+      "name": "etude-api-tester",
+      "description": "API の動作確認用のクライアント（開発用）",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "etude-api-tester-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "implicitFlowEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "audience-etude-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "etude-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

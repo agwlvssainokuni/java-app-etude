@@ -1,0 +1,52 @@
+# 開発用の PostgreSQL と Keycloak。docker compose と podman compose のどちらでも動かせる。
+#   docker compose -f compose/compose.yaml up -d
+#   podman compose -f compose/compose.yaml up -d
+# ポートは、ほかのプロジェクトとぶつかりにくい値を既定にしている（環境変数で変えられる）。
+# パスワードはすべて開発用の値。本番では使わない。
+name: java-app-etude
+
+services:
+  postgres:
+    image: docker.io/library/postgres:18.7
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # 初期化のスクリプト（postgres/init）が使う、アプリと Keycloak の DB の利用者のパスワード
+      APP_DB_PASSWORD: app
+      KEYCLOAK_DB_PASSWORD: keycloak
+    ports:
+      - "127.0.0.1:${ETUDE_PG_PORT:-15432}:5432"
+    volumes:
+      # PostgreSQL 18 のイメージは /var/lib/postgresql の下に版ごとのディレクトリを作る
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    # start-dev：HTTP で動かす開発用の起動。--import-realm：keycloak/ の realm を、なければ取り込む
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloakdb
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      # トークンの発行者（iss）と SAML のメタデータの URL を、ホストから見た URL に固定する
+      KC_HOSTNAME: http://localhost:${ETUDE_KC_PORT:-18180}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${ETUDE_KC_PORT:-18180}:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro,z
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

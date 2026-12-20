@@ -234,6 +234,7 @@ CREATE TABLE business_date (
   - OIDC クライアント（api、確認用）
   - ロール（`USER`、`ADMIN`）
   - 試験用のユーザー
+- ポートは、ほかのプロジェクトとぶつかりにくい値にする：PostgreSQL `15432`、Keycloak `18180`、画面 `18080`、API `18081`。
 - 起動手順と、realm を書き出して JSON を更新する手順を README に書く。
 
 ## 8. 複雑性のメトリクス
