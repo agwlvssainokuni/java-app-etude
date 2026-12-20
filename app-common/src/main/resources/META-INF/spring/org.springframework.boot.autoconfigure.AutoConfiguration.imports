@@ -1,4 +1,4 @@
 cherry.etude.app.core.filespace.FileSpacesAutoConfiguration
 cherry.etude.app.common.businessdate.BusinessDateAutoConfiguration
 cherry.etude.app.core.bizcal.BizcalAutoConfiguration
-cherry.etude.app.core.web.FunctionIdAutoConfiguration
+cherry.etude.app.core.online.FunctionIdAutoConfiguration

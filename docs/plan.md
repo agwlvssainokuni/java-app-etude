@@ -52,7 +52,7 @@ java-app-etude/
 
 - **app-common**：パッケージで「共通基盤」と「共通業務」に分ける。共通基盤は共通業務に依存しない（ArchUnit で検査する）。
   - 共通基盤（`cherry.etude.app.core`）：業務に依存しない部品。
-    - `web`：機能ID（`@FunctionId`）の束縛。
+    - `online`：画面・API（オンライン）での機能ID（`@FunctionId`）の束縛。
     - `filespace`：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
     - `bizcal`：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
     - `validation`：java-business-validator の違反を、画面や API の応答に変える共通の部品。

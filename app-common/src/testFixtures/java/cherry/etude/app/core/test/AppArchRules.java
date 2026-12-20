@@ -19,7 +19,7 @@ package cherry.etude.app.core.test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-import cherry.etude.app.core.web.FunctionId;
+import cherry.etude.app.core.online.FunctionId;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;

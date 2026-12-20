@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package cherry.etude.app.core.web;
+package cherry.etude.app.core.online;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

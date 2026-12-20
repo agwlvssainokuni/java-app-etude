@@ -15,9 +15,9 @@
  */
 
 /**
- * 画面・API の部品（機能IDの束縛）。
+ * オンライン（画面・API）の部品（機能IDの束縛）。
  */
 @NullMarked
-package cherry.etude.app.core.web;
+package cherry.etude.app.core.online;
 
 import org.jspecify.annotations.NullMarked;

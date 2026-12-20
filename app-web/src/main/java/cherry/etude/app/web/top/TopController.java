@@ -18,7 +18,7 @@ package cherry.etude.app.web.top;
 
 import cherry.bizcal.Bizcal;
 import cherry.etude.app.core.bizcal.CalendarCatalog;
-import cherry.etude.app.core.web.FunctionId;
+import cherry.etude.app.core.online.FunctionId;
 import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

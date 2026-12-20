@@ -19,7 +19,7 @@ package cherry.etude.app.web.businesscalendar;
 import cherry.bizcal.Bizcal;
 import cherry.bizcal.BizcalException;
 import cherry.etude.app.core.bizcal.CalendarCatalog;
-import cherry.etude.app.core.web.FunctionId;
+import cherry.etude.app.core.online.FunctionId;
 import java.time.LocalDate;
 import java.time.Year;
 import org.jspecify.annotations.Nullable;

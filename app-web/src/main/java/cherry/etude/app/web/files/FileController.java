@@ -16,7 +16,7 @@
 
 package cherry.etude.app.web.files;
 
-import cherry.etude.app.core.web.FunctionId;
+import cherry.etude.app.core.online.FunctionId;
 import cherry.filespace.FileSpaceManager;
 import cherry.filespace.FileSpaces;
 import cherry.filespace.InvalidSpacePathException;
