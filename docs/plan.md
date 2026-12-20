@@ -1,0 +1,287 @@
+# java-app-etude 開発計画
+
+Spring Boot で、画面・API・バッチから成るアプリ一式の枠組みを作る。
+
+## 1. 決定事項
+
+| 項目 | 決定 |
+|---|---|
+| 言語・ビルド | Java 25、Gradle Kotlin DSL、バージョンカタログ（`gradle/libs.versions.toml`） |
+| Spring Boot | 4.2.1（java-cli-etude と同じ版） |
+| 静的検査 | Error Prone、NullAway（JSpecify、`@NullMarked`）、`-Xlint:all -Werror`、Spotless（ライセンスヘッダ）、JaCoCo、ArchUnit、PMD（複雑性の上限。8章） |
+| group・パッケージ | `cherry.etude.app`（例：`cherry.etude.app.web`、`cherry.etude.app.api`、`cherry.etude.app.batch`） |
+| 画面と API | 別のアプリ。画面から API は呼ばない |
+| WAR | 実行可能 WAR としても、外部の Tomcat 11 へのデプロイ可能 WAR としても動かす |
+| バッチの仕組み | java-cli-etude を真似て、このリポジトリの中に作り直す（java-cli-etude には依存しない） |
+| DB | PostgreSQL |
+| 認証・認可 | 画面は Keycloak と SAML 連携、API は Keycloak の OIDC アクセストークン（JWT） |
+| コンテナ | PostgreSQL と Keycloak を podman または docker で動かす |
+| オフセットの単位 | 既定は暦日。`unit=workday` で営業日も選べる |
+| 今年度 | java-business-calendar の業務年（カレンダー定義の開始月で区切る）。業務日付を含む業務年を今年度とする |
+
+### submodule（`vendor/` に置き、`includeBuild` で取り込む）
+
+| submodule | 依存の座標 | パッケージ |
+|---|---|---|
+| `vendor/java-file-space-manager` | `cherry.filespace:java-file-space-manager` | `cherry.filespace` |
+| `vendor/java-business-validator` | `cherry:business-validator`（テスト用に `cherry:business-validator-assertj`） | `cherry.bizval` |
+| `vendor/java-business-calendar` | `cherry:business-calendar` | `cherry.bizcal` |
+
+## 2. モジュール構成
+
+```
+java-app-etude/
+├── settings.gradle.kts        … include と、vendor/* の includeBuild
+├── gradle/libs.versions.toml
+├── build-logic/               … 共通のビルド設定（convention plugin）
+├── vendor/                    … submodule ×3
+├── app-common/                … 共通ライブラリ（java-library）
+├── app-web/                   … 画面（WAR、SAML ログイン）
+├── app-api/                   … API（WAR、OAuth2 Resource Server）
+├── batch-core/                … バッチの仕組み（java-cli-etude を真似る。ライブラリ）
+├── app-batch/                 … バッチのアプリ（実行可能 JAR）
+├── config/
+│   ├── bizcal/                … カレンダー定義（calendars/、holiday-sets/ の YAML）
+│   └── saml/                  … 開発用の SP 署名鍵
+├── compose/
+│   ├── compose.yaml           … PostgreSQL と Keycloak（podman / docker 共通）
+│   ├── postgres/init/         … DB 作成（appdb、keycloakdb）
+│   └── keycloak/              … realm の import 定義（JSON）
+└── docs/
+```
+
+- **app-common**
+  - ファイル領域：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
+  - 業務カレンダー：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
+  - 業務日付の保存先：`BusinessDateStore` の JDBC 実装。
+  - DB：Flyway のマイグレーション。
+  - 業務チェック：java-business-validator の違反を、画面や API の応答に変える共通の部品。
+- web / api / batch はどれも app-common に依存する。web と api は互いに依存しない。
+
+## 3. 実行可能 WAR とデプロイ可能 WAR（web / api）
+
+- `war` プラグインと Spring Boot プラグインを使い、`Application extends SpringBootServletInitializer` にする。
+- 組み込みの Tomcat は `providedRuntime` にする。
+- `bootWar` の成果物は、`java -jar` での起動と、外部の Tomcat 11（Servlet 6.1 / Jakarta EE 11）への配置の両方に使える。
+- 設定は外から渡す。外部 Tomcat では `spring.config.additional-location` を環境変数などで渡す。
+- 外部 Tomcat での確認用に、Tomcat 11 のコンテナを `compose` の任意のプロファイルとして用意する。
+
+## 4. 認証と認可
+
+### 画面（app-web）：SAML
+
+- `spring-security-saml2-service-provider`（`saml2Login` / `saml2Logout`）を使う。
+- Keycloak の realm に SAML クライアントを定義する。
+  - Assertion Consumer Service の URL：`/login/saml2/sso/keycloak`
+  - 署名：あり
+  - ロールは属性の mapper で assertion に載せる。
+- Spring 側は IdP のメタデータ URL（`.../protocol/saml/descriptor`）を参照する。
+- SP の署名鍵は開発用に生成して `config/saml/` に置く（本番の鍵とは分ける）。
+- assertion のロール属性を `GrantedAuthority` に変換する。
+- 画面は Thymeleaf で作る。
+
+### API（app-api）：OIDC アクセストークン
+
+- `spring-boot-starter-oauth2-resource-server` で JWT を検証する（`issuer-uri` は Keycloak の realm）。状態は持たない（STATELESS）。
+- `realm_access.roles` と `resource_access.<client>.roles` を権限に変換する `JwtAuthenticationConverter` を作る。
+- realm には、API 自身のクライアントと、動作確認用のクライアント（client credentials などでトークンを取れるもの）を定義する。
+
+## 5. ファイル領域（java-file-space-manager）の組み込み
+
+仕組みが受け持つのは、機能ID（と実行識別名）の束縛だけにする。`FileSpaceManager` の開閉はアプリのコードが書く。
+アプリは `FileSpaces`（シングルトンの Bean）を注入し、処理の中で `openManager()` を try-with-resources で開いて閉じる。基盤のユーザーガイドの書き方がそのまま使える。
+
+| 対象 | 機能IDの束縛（仕組みがする） | 機能ID | 実行識別名 |
+|---|---|---|---|
+| batch | サブコマンドの実行の間 | サブコマンド名 | `run-name=` で受け取る（宣言したサブコマンドだけ） |
+| web / api | ハンドラの呼び出しの間 | Controller の `@FunctionId` 注釈 | 束縛しない |
+
+### batch
+
+- java-cli-etude と同じく、サブコマンドの実行を `ScopedValue.where(FUNCTION_ID, サブコマンド名)` で包む。
+- 実行識別名にも対応する（java-cli-etude と同じ）。
+  - `ArgumentSpecBuilder#runName(説明)` で宣言したサブコマンドだけが `run-name=...` を受け取る。`run-name` は予約した引数名。
+  - 指定があれば `.where(RUN_NAME, 値)` も並べて束縛し、`CommandContext#runName()` で値を取れる。
+  - 実行領域は `app.file-space.run-spaces`（機能ID・実行識別名・サブパスの組の一覧）で定義する。
+- java-cli-etude と違い、`CommandContext#fileSpaceManager()` は持たない（仕組みは `FileSpaceManager` を開かない）。
+
+### web / api
+
+Servlet Filter の段階では、まだハンドラ（Controller のメソッド）が決まっていないため、注釈から機能IDを拾えない。
+java-file-space-manager の事例（`examples/spring-boot-sample` の `FunctionIdFilter`）は、URL の接頭辞と機能IDの対応表をフィルタで引く方式を取っている。
+このリポジトリでは、ハンドラを呼ぶ部分で束縛する。
+
+- `RequestMappingHandlerAdapter` を継承したクラスを `WebMvcRegistrations` で登録し、`invokeHandlerMethod` を `ScopedValue.where(FUNCTION_ID, 注釈の値).call(...)` で包む。
+- 束縛の範囲には、ハンドラのメソッドの実行と、戻り値の書き出し（`@ResponseBody`、`ResponseEntity`）が含まれる。
+- 含まれないもの：
+  - 画面の描画（Thymeleaf）と `@ExceptionHandler`。
+  - 非同期の処理（`StreamingResponseBody`、`DeferredResult` など）。別のスレッドで動き、束縛が届かないので使わない。
+- 注釈のないハンドラは、起動時の検査と ArchUnit のルールの両方で見つけ、誤りとする。
+
+URL の接頭辞の方式と比べると、機能IDを Controller の隣に書けて、対応表との食い違いが起きない。その代わり、Spring MVC の拡張点に依存する。
+
+### 使い方
+
+```java
+// batch
+@Component("ImportOrders")
+public class ImportOrders implements SubCommand {
+    private final FileSpaces fileSpaces;
+    private final OrderImportService service;
+
+    @Override
+    public ExitStatus execute(CommandContext context) {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            Space own = context.runName().isPresent() ? manager.currentRunSpace() : manager.currentSpace();
+            service.importFrom(manager, own.path(context.arguments().getString("file")));
+        }
+        return ExitStatus.NORMAL;
+    }
+}
+
+// web / api
+@RestController
+@FunctionId("FUNC_ORDER_IMPORT")
+public class OrderImportController {
+    private final FileSpaces fileSpaces;
+    private final OrderImportService service;
+
+    @PostMapping("/orders/import")
+    public ImportResult upload(@RequestParam MultipartFile file) throws IOException {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            SpacePath saved = manager.createTempSpace().path(...);   // 一時領域に受け取ってから処理する
+            ...
+            return service.importFrom(manager, saved);
+        }
+    }
+}
+```
+
+- サービスは、開いた `FileSpaceManager` を引数で受け取ってもよいし、サービスの中で `FileSpaces` から開いてもよい（同じ束縛の中なら、どちらでも同じ機能IDで動く）。
+- ダウンロードでは、`FileSpaceManager` を閉じる前に応答へ書き終える（try の中で `HttpServletResponse` の出力へ書く、または `byte[]` を返す）。閉じたあとに読む形（開いたストリームを `Resource` で返すなど）にはしない。
+
+### 共通
+
+- `FileSpaces` の Bean は app-common の自動構成が作る（設定は `app.file-space.*`）。
+- 基盤の例外は、web / api で HTTP の状態に対応づける（`InvalidSpacePathException` は 400、`SpaceAccessDeniedException` は 403、`SpaceIoException` は 500）。
+- アプリのコードは `ScopedValue` を書かない（束縛は仕組みだけがする）。ArchUnit で検査する。
+- ArchUnit で「アプリのコードが `java.nio.file.Files` を直接使わない」ことを検査する（基盤の testFixtures のルールを使う）。
+
+## 6. バッチ
+
+### batch-core（java-cli-etude を真似る）
+
+- `java -jar app-batch.jar [--spring.x=y] <subcommand> [name=value ...]`
+- `SubCommand` の Bean 名は PascalCase。引数は `ArgumentSpec` で宣言する。
+- 終了コードは正常 0、警告 4、異常 8。組み込みの `help` を持つ。
+- 中断（SIGTERM）の扱い、開始と終了のログ（秘密の値はマスク）も同じにする。
+- テストの道具（`CliTester` 相当）と ArchUnit のルールを testFixtures で配る。
+- まずは最小限を作り直し、必要な機能を少しずつ足す。
+
+### サブコマンド `business-date`（業務日付の参照・更新）
+
+```
+business-date                                         # 参照（action=show が既定）
+business-date action=update date=2026-12-21           # 指定した日付に更新
+business-date action=update                           # 実日付に更新
+business-date action=update offset=-1                 # 実日付−1（暦日）
+business-date action=update offset=1 unit=workday     # 実日付から1営業日後
+business-date calendar=osaka ...                      # カレンダーの指定（省略時は標準カレンダー）
+```
+
+- `date` と `offset`／`unit` は同時に指定できない（指定すると引数の誤りで 8）。
+- 実日付はシステム時計から求める（試験では `Clock` を差し替える）。
+- 対象のカレンダーが `managed` 方式でなければエラーにする。
+- 更新は `BusinessDateStore` を通して DB に書き込む。
+  - 更新前と更新後の日付を出力し、ログに残す。
+  - `updated_at`（更新日時）と `updated_by`（バッチ名）も記録する。
+- 引数の業務チェック（排他の指定、日付がカレンダーの有効範囲内か）は java-business-validator で書く。
+
+### サブコマンド `business-calendar`（営業日カレンダーの表示）
+
+```
+business-calendar                 # 今年度（業務日付を含む業務年）
+business-calendar year=2027       # 年度を指定
+business-calendar calendar=osaka
+```
+
+- 今年度は `bizcal.year(業務日付)` で求める。年度の範囲は `firstDayOfYear` から `lastDayOfYear`。
+- 標準出力に月ごとの表を出し、営業日と休業日、祝日の名前を示す。
+- 任意の `output=` を指定すると、ファイル領域へ出力する。
+
+### DB（業務日付の managed）
+
+```sql
+CREATE TABLE business_date (
+  calendar_id   varchar(64)  PRIMARY KEY,
+  business_date date         NOT NULL,
+  updated_at    timestamptz  NOT NULL,
+  updated_by    varchar(128) NOT NULL
+);
+```
+
+- `JdbcBusinessDateStore` は app-common に置き、web / api / batch で共有する。
+  - 読むたびに DB を参照する（キャッシュするかは要検討。web / api が更新をすぐ反映できるかに関わる）。
+- 初期データは Flyway で入れる。
+
+## 7. コンテナ（podman / docker）
+
+`compose/compose.yaml` を1つ用意し、`docker compose` と `podman compose` のどちらでも動くようにする。
+
+- **postgres**：公式イメージ、データは volume。init スクリプトで `appdb` と `keycloakdb` を作る。
+- **keycloak**：公式イメージを `start-dev --import-realm` で起動。DB は postgres の `keycloakdb`。realm `etude` の JSON をマウントする。
+  - SAML クライアント（web）
+  - OIDC クライアント（api、確認用）
+  - ロール（`USER`、`ADMIN`）
+  - 試験用のユーザー
+- 起動手順と、realm を書き出して JSON を更新する手順を README に書く。
+
+## 8. 複雑性のメトリクス
+
+「上限を超えたらビルドを失敗させるもの」と「数値を記録して傾向を見るもの」に分ける。
+
+### 上限の検査（`check` に含め、超えたらビルドの失敗）
+
+Gradle 標準の `pmd` プラグインで PMD 7（Java 25 対応の版）を使い、複雑性に関するルールだけを入れた独自のルールセット（`config/pmd/complexity.xml`）を当てる。対象は本体（main）のコード。
+
+| ルール | 単位 | 上限（初期値） | 見るもの |
+|---|---|---|---|
+| `CognitiveComplexity` | メソッド | 15 | 読み解きにくさ（入れ子の深さを重く数える） |
+| `CyclomaticComplexity` | メソッド | 10 | 分岐の数（試験の経路数の目安） |
+| `NPathComplexity` | メソッド | 200 | 実行経路の組み合わせの数 |
+| `NcssCount` | メソッド／クラス | 60／1500 | 文の数（長すぎるメソッド・クラス） |
+| `ExcessiveParameterList` | メソッド | 7 | 引数の多さ |
+| `CouplingBetweenObjects` | クラス | 20 | 依存する型の数（結合度） |
+| `GodClass` | クラス | （PMD の既定） | 大きく、凝集度が低く、他のデータを多く使うクラス |
+
+- 上限は初期値で、作りながら見直す。例外は理由を書いた `@SuppressWarnings("PMD.…")` だけで認める。
+- 報告は HTML と XML で `build/reports/pmd/` に出す。
+
+### 数値の記録（ビルドは失敗させない）
+
+- **メソッド・クラスごとの循環的複雑度**：JaCoCo の報告に含まれる `COMPLEXITY` のカウンタ（追加の道具は要らない）。
+- **パッケージ間の依存のメトリクス**：ArchUnit の `ArchitectureMetrics` で、各モジュールのパッケージについて求めて `build/reports/metrics/` に書き出す。
+  - Robert C. Martin のメトリクス（Ca・Ce・不安定度 I・抽象度 A・主系列からの距離 D）
+  - Lakos のメトリクス（CCD・ACD など）
+  - 可視性のメトリクス
+- 任意：java-feature-scale-analyzer で、機能（画面・API・サブコマンド）ごとのコードの規模を測る。
+
+## 9. 進め方（フェーズ）
+
+| # | フェーズ | 主な成果物 | 完了の条件 |
+|---|---|---|---|
+| 0 | 土台 | submodule ×3、settings・バージョンカタログ・`build-logic`（静的検査・PMD・メトリクスの設定を含む）、CI | 空のモジュールで `./gradlew build` が通る |
+| 1 | コンテナ | `compose.yaml`、DB の init、realm の JSON | `compose up` で両方が起動し、Keycloak に試験用のユーザーでログインできる |
+| 2 | app-common | Flyway、`JdbcBusinessDateStore`、Bizcal とファイル領域の自動構成、カレンダー定義の例 | Testcontainers（PostgreSQL）で store の試験が通る |
+| 3 | batch-core | java-cli-etude の仕組みの作り直し（最小限） | CliTester 相当の試験が通る |
+| 4 | app-batch | `business-date`、`business-calendar` | 引数の組み合わせと終了コードの試験が通り、実際の DB で参照と更新ができる |
+| 5 | app-api | Resource Server、業務日付の参照 API などの例、業務チェックのエラー応答（RFC 9457 Problem Details） | MockMvc の `jwt()` を使う試験が通り、実際の Keycloak のトークンで 200 / 401 / 403 になる |
+| 6 | app-web | SAML ログインとログアウト、トップ画面（業務日付を表示）、業務チェックのエラー表示、ファイルのアップロードとダウンロードの例 | `saml2Login()` のモックを使う試験が通り、実際の Keycloak でログインできる |
+| 7 | WAR の確認と文書 | `java -jar` と外部 Tomcat 11 の両方での起動確認、README、docs | どちらの方式でも web / api が動く |
+
+batch は web と API に依存しないので、早い段階で通しの動作（DB、カレンダー、ファイル領域）を確かめられる。そのため 3〜4 を先に置く。
+
+## 10. 残る論点
+
+- `JdbcBusinessDateStore` でキャッシュするか（web / api での反映の速さとの兼ね合い）。
+- DB のマイグレーションを誰が実行するか（バッチの `db-migrate` サブコマンドか、各アプリの起動時か）。
