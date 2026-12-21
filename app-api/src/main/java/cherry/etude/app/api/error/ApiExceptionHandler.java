@@ -18,23 +18,19 @@ package cherry.etude.app.api.error;
 
 import cherry.bizcal.BizcalException;
 import cherry.bizcal.CalendarNotFoundException;
-import cherry.bizval.Violation;
-import cherry.etude.app.core.validation.BusinessValidationException;
 import cherry.filespace.InvalidSpacePathException;
 import cherry.filespace.SpaceAccessDeniedException;
 import cherry.filespace.SpaceException;
-import java.util.List;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * 例外を Problem Details（RFC 9457）の応答に変える。
+ * 例外を Problem Details（RFC 9457）の応答に変える。入力のエラー（400）と業務チェックのエラー（422）は例外にせず、
+ * Controller が {@link ApiProblems} で返す。
  *
  * <ul>
- *   <li>業務チェックのエラー：422。違反の一覧を {@code violations}（ルールの ID・項目・メッセージ）に入れる</li>
  *   <li>業務カレンダー：カレンダーがなければ 404、それ以外（有効範囲の外など）は 422</li>
  *   <li>ファイル領域：パスの誤りは 400、権限の違反は 403、それ以外は 500</li>
  * </ul>
@@ -44,24 +40,6 @@ public class ApiExceptionHandler {
 
     /** 例外の変換役を作る（Spring が呼ぶ）。 */
     public ApiExceptionHandler() {
-    }
-
-    /**
-     * 業務チェックのエラー。
-     *
-     * @param e 例外
-     * @return 応答
-     */
-    @ExceptionHandler
-    public ProblemDetail handle(BusinessValidationException e) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, "業務チェックのエラーがあります");
-        problem.setTitle("業務チェックのエラー");
-        List<Map<String, Object>> violations = e.violations().stream()
-                .filter(Violation::isError)
-                .map(v -> Map.<String, Object>of("ruleId", v.ruleId(), "fields", v.fields(), "message", v.message()))
-                .toList();
-        problem.setProperty("violations", violations);
-        return problem;
     }
 
     /**

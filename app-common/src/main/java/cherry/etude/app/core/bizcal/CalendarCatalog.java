@@ -25,6 +25,7 @@ import cherry.bizcal.definition.HolidaySetDefinition;
 import cherry.bizcal.spi.CalendarSource;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 
 /**
@@ -67,6 +68,18 @@ public class CalendarCatalog {
      */
     public CalendarDefinition calendar(String calendarId) {
         return find(source.load(), calendarId);
+    }
+
+    /**
+     * カレンダーの定義を探す（なくても例外にしない）。業務チェックの前の照会に使う。
+     *
+     * @param calendarId カレンダーの ID
+     * @return 定義。なければ空
+     */
+    public Optional<CalendarDefinition> findCalendar(String calendarId) {
+        return source.load().calendars().stream()
+                .filter(c -> c.id().equals(calendarId))
+                .findFirst();
     }
 
     /**

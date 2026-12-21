@@ -18,12 +18,13 @@ package cherry.etude.app.web.businessdate;
 
 import cherry.bizcal.Bizcal;
 import cherry.bizval.Violation;
-import cherry.etude.app.common.businessdate.BusinessDateRecord;
 import cherry.etude.app.common.businessdate.BusinessDateService;
+import cherry.etude.app.common.businessdate.UpdateBusinessDateCommand;
+import cherry.etude.app.common.businessdate.UpdateBusinessDateResult;
 import cherry.etude.app.core.bizcal.CalendarCatalog;
 import cherry.etude.app.core.online.FunctionId;
-import cherry.etude.app.core.validation.BusinessValidationException;
 import java.time.LocalDate;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -78,27 +79,37 @@ public class BusinessDateEditController {
     }
 
     /**
-     * 業務日付を変更する。更新者は {@code web/<利用者名>}。
+     * 業務日付を変更する。更新者は {@code web/<利用者名>}。カレンダーは標準カレンダー。
      *
      * @param date           新しい業務日付
      * @param authentication 認証
      * @param model          モデル
      * @param redirect       リダイレクト先へ渡す値
-     * @return 画面、または成功したらトップ画面へのリダイレクト
+     * @return 画面（エラーがあれば）、または成功したらトップ画面へのリダイレクト
      */
     @PostMapping
     public String update(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             @Nullable LocalDate date, Authentication authentication, Model model, RedirectAttributes redirect) {
-        try {
-            BusinessDateRecord saved = service.update(null, date, "web/" + authentication.getName());
-            redirect.addFlashAttribute("message", "業務日付を " + saved.businessDate() + " に変更しました");
-            return "redirect:/";
-        } catch (BusinessValidationException e) {
-            model.addAttribute("calendarId", catalog.defaultCalendar());
-            model.addAttribute("businessDate", bizcal.today(catalog.defaultCalendar()));
-            model.addAttribute("date", date);
-            model.addAttribute("errors", e.violations().stream().filter(Violation::isError).map(Violation::message).toList());
-            return "business-date";
+        if (date == null) {
+            return formWithErrors(model, null, List.of("業務日付を指定してください"));
         }
+        UpdateBusinessDateCommand command =
+                new UpdateBusinessDateCommand(catalog.defaultCalendar(), date, "web/" + authentication.getName());
+        return switch (service.update(command)) {
+            case UpdateBusinessDateResult.Updated(var saved) -> {
+                redirect.addFlashAttribute("message", "業務日付を " + saved.businessDate() + " に変更しました");
+                yield "redirect:/";
+            }
+            case UpdateBusinessDateResult.Rejected(var violations) -> formWithErrors(model, date,
+                    violations.stream().filter(Violation::isError).map(Violation::message).toList());
+        };
+    }
+
+    private String formWithErrors(Model model, @Nullable LocalDate date, List<String> errors) {
+        model.addAttribute("calendarId", catalog.defaultCalendar());
+        model.addAttribute("businessDate", bizcal.today(catalog.defaultCalendar()));
+        model.addAttribute("date", date);
+        model.addAttribute("errors", errors);
+        return "business-date";
     }
 }

@@ -31,8 +31,9 @@ import cherry.etude.app.batch.core.argument.ArgumentSpec;
 import cherry.etude.app.batch.core.argument.Arguments;
 import cherry.etude.app.common.businessdate.BusinessDateService;
 import cherry.etude.app.common.businessdate.BusinessDateStatus;
+import cherry.etude.app.common.businessdate.UpdateBusinessDateCommand;
+import cherry.etude.app.common.businessdate.UpdateBusinessDateResult;
 import cherry.etude.app.core.bizcal.CalendarCatalog;
-import cherry.etude.app.core.validation.BusinessValidationException;
 import java.io.PrintStream;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -148,13 +149,15 @@ public class BusinessDate implements BatchCommand {
             }
         }
         String before = service.find(id).map(r -> withWeekday(r.businessDate())).orElse("（なし）");
-        try {
-            service.update(id, newDate, updatedBy);
-        } catch (BusinessValidationException e) {
-            e.violations().stream().filter(Violation::isError).forEach(v -> System.err.println(v.message()));
-            return ExitStatus.ERROR;
-        }
-        System.out.println("業務日付を更新しました: " + id + " " + before + " → " + withWeekday(newDate));
-        return ExitStatus.NORMAL;
+        return switch (service.update(new UpdateBusinessDateCommand(id, newDate, updatedBy))) {
+            case UpdateBusinessDateResult.Updated(var saved) -> {
+                System.out.println("業務日付を更新しました: " + id + " " + before + " → " + withWeekday(saved.businessDate()));
+                yield ExitStatus.NORMAL;
+            }
+            case UpdateBusinessDateResult.Rejected(var violations) -> {
+                violations.stream().filter(Violation::isError).forEach(v -> System.err.println(v.message()));
+                yield ExitStatus.ERROR;
+            }
+        };
     }
 }

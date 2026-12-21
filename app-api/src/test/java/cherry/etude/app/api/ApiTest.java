@@ -116,9 +116,28 @@ class ApiTest extends PostgresTestSupport {
                 .hasStatus(422)
                 .bodyJson().isLenientlyEqualTo("""
                         {"title": "業務チェックのエラー", "status": 422, "violations": [
-                          {"ruleId": "calendar.managed"},
-                          {"ruleId": "date.coverage", "fields": ["date", "coverage"]}
+                          {"ruleId": "calendar.managed", "fields": ["calendar"]}
                         ]}
+                        """);
+    }
+
+    @Test
+    void ないカレンダーの更新は業務チェックのエラー() {
+        assertThat(mvc.put().uri("/api/business-date").with(admin())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"calendar\": \"no-such\", \"date\": \"2027-01-04\"}"))
+                .hasStatus(422)
+                .bodyJson().isLenientlyEqualTo("""
+                        {"violations": [{"ruleId": "calendar.exists", "message": "カレンダーがありません"}]}
+                        """);
+    }
+
+    @Test
+    void 日付がなければ_400_の_Problem_Details() {
+        assertThat(mvc.put().uri("/api/business-date").with(admin())
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .hasStatus(400)
+                .bodyJson().isLenientlyEqualTo("""
+                        {"title": "入力のエラー", "status": 400, "violations": [{"ruleId": "date.required", "fields": ["date"]}]}
                         """);
     }
 

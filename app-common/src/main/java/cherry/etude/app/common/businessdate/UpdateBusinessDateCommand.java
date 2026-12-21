@@ -14,10 +14,16 @@
  * limitations under the License.
  */
 
-/**
- * 業務チェック（java-business-validator）の共通の部品。
- */
-@NullMarked
-package cherry.etude.app.core.validation;
+package cherry.etude.app.common.businessdate;
 
-import org.jspecify.annotations.NullMarked;
+import java.time.LocalDate;
+
+/**
+ * 業務日付の更新の指示。単項目チェック（必須・形式）と、省略時の標準カレンダーの補いは、呼び出し元（入口）が済ませてから作る。
+ *
+ * @param calendarId カレンダーの ID
+ * @param date       新しい業務日付
+ * @param updatedBy  更新者
+ */
+public record UpdateBusinessDateCommand(String calendarId, LocalDate date, String updatedBy) {
+}

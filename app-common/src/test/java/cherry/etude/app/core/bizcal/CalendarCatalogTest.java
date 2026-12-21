@@ -54,6 +54,12 @@ class CalendarCatalogTest {
     }
 
     @Test
+    void カレンダーを探す_なければ空() {
+        assertThat(catalog.findCalendar("etude")).hasValueSatisfying(c -> assertThat(c.id()).isEqualTo("etude"));
+        assertThat(catalog.findCalendar("no-such")).isEmpty();
+    }
+
+    @Test
     void ないカレンダーは例外() {
         assertThatThrownBy(() -> catalog.isManaged("no-such"))
                 .isInstanceOf(CalendarNotFoundException.class);

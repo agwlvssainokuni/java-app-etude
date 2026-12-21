@@ -19,16 +19,17 @@ package cherry.etude.app.common.businessdate;
 import cherry.bizcal.Bizcal;
 import cherry.bizcal.CalendarNotFoundException;
 import cherry.bizcal.definition.CalendarDefinition;
+import cherry.bizval.Violation;
 import cherry.etude.app.core.bizcal.CalendarCatalog;
-import cherry.etude.app.core.validation.BusinessValidationException;
 import java.time.LocalDate;
-import java.util.Objects;
+import java.util.List;
 import java.util.Optional;
-import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 業務日付の参照と更新（画面・API・バッチで共有する）。更新は業務チェックをしてから保存する。
+ *
+ * <p>カレンダーの ID は必須。省略時に標準カレンダーを補うのは呼び出し元（入口）。
  *
  * <p>メソッドがトランザクションの境界（参照は読み取り専用）。
  */
@@ -54,13 +55,12 @@ public class BusinessDateService {
     /**
      * 業務日付の状態を返す。
      *
-     * @param calendar カレンダーの ID（{@code null} なら標準カレンダー）
+     * @param id カレンダーの ID（省略時の標準カレンダーの補いは呼び出し元がする）
      * @return 業務日付の状態
      * @throws CalendarNotFoundException カレンダーがない場合
      */
     @Transactional(readOnly = true)
-    public BusinessDateStatus status(@Nullable String calendar) {
-        String id = calendar == null ? catalog.defaultCalendar() : calendar;
+    public BusinessDateStatus status(String id) {
         LocalDate today = bizcal.today(id);
         Optional<BusinessDateRecord> record = store.find(id);
         return new BusinessDateStatus(id, today, bizcal.isWorkday(id, today), bizcal.yearMonth(id, today),
@@ -81,24 +81,22 @@ public class BusinessDateService {
     }
 
     /**
-     * 業務日付を更新する。
+     * 業務日付を更新する。業務チェックのエラーは例外にせず {@link UpdateBusinessDateResult.Rejected} で返す。
      *
-     * <p>業務チェック：managed 方式のカレンダーであること（{@code calendar.managed}）、日付があること（{@code date.required}）、
-     * 日付がカレンダーの有効範囲内であること（{@code date.coverage}）。
+     * <p>業務チェック（{@link UpdateBusinessDateRules}）の前に、指示のカレンダーの定義を 1 回だけ照会する。
      *
-     * @param calendar  カレンダーの ID（{@code null} なら標準カレンダー）
-     * @param date      業務日付
-     * @param updatedBy 更新者
-     * @return 保存した行
-     * @throws BusinessValidationException 業務チェックのエラーがある場合
-     * @throws CalendarNotFoundException   カレンダーがない場合
+     * @param command 更新の指示（単項目チェックと標準カレンダーの補いは呼び出し元が済ませる）
+     * @return 更新した行、または業務チェックの違反
      */
     @Transactional
-    public BusinessDateRecord update(@Nullable String calendar, @Nullable LocalDate date, String updatedBy) {
-        String id = calendar == null ? catalog.defaultCalendar() : calendar;
-        CalendarDefinition definition = catalog.calendar(id);
-        BusinessValidationException.throwIfErrors(BusinessDateUpdateRules.SPEC.newSession()
-                .validate(new BusinessDateUpdateRules(date, definition.coverage(), catalog.isManaged(id))));
-        return store.save(id, Objects.requireNonNull(date), updatedBy); // 業務チェックで必須を確かめた
+    public UpdateBusinessDateResult update(UpdateBusinessDateCommand command) {
+        CalendarDefinition calendar = catalog.findCalendar(command.calendarId()).orElse(null);
+        List<Violation> violations = UpdateBusinessDateRules.SPEC.newSession()
+                .validate(new UpdateBusinessDateRules(command.date(), calendar));
+        if (Violation.hasErrors(violations)) {
+            return new UpdateBusinessDateResult.Rejected(violations);
+        }
+        return new UpdateBusinessDateResult.Updated(
+                store.save(command.calendarId(), command.date(), command.updatedBy()));
     }
 }

@@ -112,6 +112,12 @@ class WebTest extends PostgresTestSupport {
     }
 
     @Test
+    void 日付がなければ画面にエラーを出す() {
+        assertThat(mvc.post().uri("/business-date").with(admin()).with(csrf()))
+                .hasStatusOk().bodyText().contains("業務日付を指定してください");
+    }
+
+    @Test
     void CSRF_トークンがなければ変更できない() {
         assertThat(mvc.post().uri("/business-date").with(admin()).param("date", "2027-01-04")).hasStatus(403);
     }

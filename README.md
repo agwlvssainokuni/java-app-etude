@@ -6,7 +6,7 @@ Spring Boot で、画面・API・バッチから成るアプリ一式の枠組�
 
 | モジュール | 内容 |
 |---|---|
-| `app-common` | 画面・API・バッチで共有する部品。共通基盤（`cherry.etude.app.core`：機能ID・ファイル領域・業務カレンダー・業務チェック）と共通業務（`cherry.etude.app.common`：業務日付など） |
+| `app-common` | 画面・API・バッチで共有する部品。共通基盤（`cherry.etude.app.core`：機能ID・ファイル領域・業務カレンダー）と共通業務（`cherry.etude.app.common`：業務日付など） |
 | `batch-core` | バッチの仕組み（[java-cli-etude](https://github.com/agwlvssainokuni/java-cli-etude) を真似て作り直す） |
 | `app-batch` | バッチのアプリ（実行可能 JAR） |
 | `app-web` | 画面のアプリ（WAR。Keycloak と SAML 連携） |
@@ -141,7 +141,7 @@ Keycloak（realm `etude`）が発行したアクセストークン（`aud` に `
 | `PUT /api/business-date` | `ADMIN` | 業務日付の更新（本文 `{"calendar": "...", "date": "yyyy-MM-dd"}`。`calendar` は省略可） |
 | `GET /api/business-calendar?year=&calendar=` | `USER` | 業務年 1 年分の営業日カレンダー（既定は今年度） |
 
-エラーは Problem Details（RFC 9457）で返します。業務チェックのエラーは 422 で、`violations` に違反（ルールの ID・項目・メッセージ）を入れます。
+エラーは Problem Details（RFC 9457）で返します。単項目チェックのエラーは 400、業務チェックのエラーは 422 で、どちらも `violations` に違反（ルールの ID・項目・メッセージ）を入れます。
 
 ```sh
 TOKEN=$(curl -s -d grant_type=password -d client_id=etude-api-tester -d client_secret=etude-api-tester-secret \

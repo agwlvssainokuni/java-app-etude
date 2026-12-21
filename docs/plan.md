@@ -55,7 +55,6 @@ java-app-etude/
     - `online`：画面・API（オンライン）での機能ID（`@FunctionId`）の束縛。
     - `filespace`：`FileSpaces` の自動構成。設定は `app.file-space.*` から読み、組み立て方は java-cli-etude の `FileSpacesConfiguration` に倣う。
     - `bizcal`：`Bizcal` の自動構成（`YamlCalendarSource` を使う）。
-    - `validation`：java-business-validator の違反を、画面や API の応答に変える共通の部品。
     - 試験の部品（testFixtures の `cherry.etude.app.core.test`）：`PostgresTestSupport`、`AppArchRules`、`LayerArchRules`。
   - 共通業務（`cherry.etude.app.common`）：画面・API・バッチで共有する業務の処理。機能ごとにパッケージを作る。
     - `businessdate`：業務日付の参照と更新（`BusinessDateService`）、保存先（`BusinessDateStore` の MyBatis 実装）。
@@ -76,6 +75,12 @@ java-app-etude/
 - 依存は、入口 → Service → model と、Service → データアクセスの一方向。
 - リポジトリの interface は挟まない（MyBatis の Mapper のインタフェースが DB との境目）。MyBatis は model に直接写し、表と model がずれたら行の record を別に作る。
 - DTO と model の詰め替えは入口の層だけでする（MapStruct の `…Converter`）。
+- 入力のチェックの分担：
+  - 単項目チェック（必須・形式・桁数など）と、省略時の値の補い（標準カレンダーなど）は入口がする。Service に渡す Command は、型付きで必須の項目が埋まった状態にする。
+  - 業務チェックは Service がする。1 つの指示に 1 つの検査定義（`…Rules`。java-business-validator）を作り、仕様書の業務チェックの一覧と同じ順に並べる。
+  - 業務チェックに要る照会（マスタ・カレンダー定義・DB の状態）は、Service が業務チェックの前にまとめて 1 回だけして、検査の対象（`…Rules` の record）に載せる。ルールの中では照会しない。照会の結果が「ない」ことも業務チェックの違反にし（例：`calendar.exists`）、後のルールはその項目が失敗したら評価しない。
+  - 業務チェックのエラーは例外にしない。更新の結果を sealed interface（`…Result`：`Updated`・`Rejected(violations)` など）で返し、呼び出し元は switch で受け分ける。例外は、業務の流れで起こりえない失敗（定義が読めない、DB の失敗など）だけ。
+  - API の応答：単項目チェックのエラーは 400、業務チェックのエラーは 422（どちらも Problem Details。`violations` にルールの ID・項目・メッセージ）。
 - Service の入出力の model の名前：
   | 種類 | 名前 | 例 |
   |---|---|---|
@@ -337,6 +342,6 @@ batch は web と API に依存しないので、早い段階で通しの動作�
 - マイグレーションは各アプリの起動時に実行する。
 - `BusinessDateStore` の更新者（`updated_by`）の既定値はアプリ名（`spring.application.name`）。バッチは自分の名前を渡して保存する。
 - `Bizcal` が答えない事柄（managed 方式か、休日の名前）は、同じ定義の供給元を読む `CalendarCatalog` が答える。
-- 業務日付の参照と更新は、app-common の `BusinessDateService` で画面・API・バッチが共有する（業務チェックを含む）。バッチは指定の形（action・offset・unit）が違うので、その確認は自分の業務チェックで先にする。
+- 業務日付の参照と更新は、app-common の `BusinessDateService` で画面・API・バッチが共有する。更新は `UpdateBusinessDateCommand` を受け、`UpdateBusinessDateResult` を返す（業務チェック：`calendar.exists`・`calendar.managed`・`date.coverage`）。バッチは指定の形（action・offset・unit）が違うので、その確認は自分の業務チェックで先にする。
 - OpenSAML は Maven Central になく、Shibboleth のリポジトリから取る（`settings.gradle.kts` で OpenSAML とその依存だけに限る）。
 - 画面の AuthnRequest は、Keycloak のメタデータに従って POST binding で送る（SP が署名する）。
